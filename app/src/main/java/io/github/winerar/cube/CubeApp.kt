@@ -1,7 +1,7 @@
 package io.github.winerar.cube
 
 import android.app.Application
-import android.net.Uri
+import androidx.core.net.toUri
 import android.os.StrictMode
 import io.github.winerar.cube.data.AppsRepository
 import io.github.winerar.cube.data.Prefs
@@ -32,7 +32,7 @@ class CubeApp : Application() {
 	/** The editor for the notes in this folder; one at a time, kept while the folder is. */
 	fun notesIn(folder: String): NotesEditor =
 		notes?.takeIf { it.first == folder }?.second
-			?: NotesEditor(SafNotesFile(this, Uri.parse(folder)), scope).also { notes = folder to it }
+			?: NotesEditor(SafNotesFile(this, folder.toUri()), scope).also { notes = folder to it }
 
 	/** Writes unsaved notes now: the launcher is leaving the screen. */
 	fun flushNotes() {

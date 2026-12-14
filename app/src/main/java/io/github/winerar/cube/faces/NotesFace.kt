@@ -1,6 +1,6 @@
 package io.github.winerar.cube.faces
 
-import android.net.Uri
+import androidx.core.net.toUri
 import android.provider.DocumentsContract
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,7 +36,7 @@ import io.github.winerar.cube.ui.Type
 
 /** A folder's name as people know it: "Documents/notes" from "primary:Documents/notes". */
 fun folderName(tree: String): String =
-	runCatching { DocumentsContract.getTreeDocumentId(Uri.parse(tree)).substringAfter(':') }
+	runCatching { DocumentsContract.getTreeDocumentId(tree.toUri()).substringAfter(':') }
 		.getOrDefault(tree)
 		.ifEmpty { "/" }
 
