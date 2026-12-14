@@ -55,7 +55,7 @@ android {
 	}
 	lint {
 		// The newer Compose BOM, activity and core need AGP 9 and SDK 37; see libs.versions.toml.
-		disable += listOf("GradleDependency", "AndroidGradlePluginVersion")
+		disable += listOf("GradleDependency", "AndroidGradlePluginVersion", "OldTargetApi")
 		// built for one arm64 phone, never for ChromeOS
 		disable += "ChromeOsAbiSupport"
 		warningsAsErrors = true
