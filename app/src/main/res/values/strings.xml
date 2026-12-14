@@ -82,7 +82,7 @@
 	<string name="settings_notes">notes folder</string>
 	<string name="settings_notes_none">no folder yet.</string>
 
-	<string name="today_weather">weather · buenos aires</string>
+	<string name="today_weather">weather · %1$s</string>
 	<string name="today_no_weather">no weather yet. it comes with the internet.</string>
 	<string name="today_now">%1$d° %2$s</string>
 	<string name="today_wind">wind %1$d km/h</string>
@@ -105,4 +105,10 @@
 	<string name="sky_snow">snow</string>
 	<string name="sky_showers">showers</string>
 	<string name="sky_storm">storm</string>
+
+	<string name="place_here">here</string>
+	<string name="today_use_location">weather where i am →</string>
+	<string name="settings_weather">weather for</string>
+	<string name="settings_weather_device">where i am</string>
+	<string name="settings_weather_find">find a city</string>
 </resources>

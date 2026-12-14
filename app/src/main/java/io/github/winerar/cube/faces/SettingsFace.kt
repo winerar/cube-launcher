@@ -16,6 +16,27 @@ import io.github.winerar.cube.cube.FaceId
 import io.github.winerar.cube.cube.ReportScroll
 import io.github.winerar.cube.cube.faceName
 import io.github.winerar.cube.data.IconSource
+import io.github.winerar.cube.data.today.BUENOS_AIRES
+import io.github.winerar.cube.data.today.Place
+import io.github.winerar.cube.ui.LocalPalette
+import io.github.winerar.cube.ui.Lw
+import io.github.winerar.cube.ui.Mono
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.ImeAction
 import io.github.winerar.cube.ui.Choice
 import io.github.winerar.cube.ui.FrameButton
 import io.github.winerar.cube.ui.Lines
@@ -39,6 +60,14 @@ class SettingsModel(
 	/** The notes folder's name, null if none is picked. */
 	val notesFolder: String? = null,
 	val onNotesFolder: () -> Unit = {},
+	/** Weather: from the phone's location, or the city's (null: the default city). */
+	val weatherFromDevice: Boolean = true,
+	val weatherCity: String? = null,
+	val cityResults: List<Place> = emptyList(),
+	val onWeatherFromDevice: () -> Unit = {},
+	val onWeatherFromCity: () -> Unit = {},
+	val onCitySearch: (String) -> Unit = {},
+	val onCityPick: (Place) -> Unit = {},
 )
 
 /** The launcher's own settings: theme, invert, icons, home role, language. */
@@ -77,6 +106,7 @@ fun SettingsFace(m: SettingsModel) {
 				if (!m.isHome) FrameButton(stringResource(R.string.home_set), m.onSetHome)
 			}
 		}
+		item { WeatherPlaceSection(m) }
 		item {
 			Section(stringResource(R.string.settings_notes), m.notesFolder ?: stringResource(R.string.settings_notes_none)) {
 				FrameButton(stringResource(R.string.notes_pick), m.onNotesFolder)
@@ -102,6 +132,47 @@ private fun Section(title: String, note: String? = null, choices: @Composable ()
 		note?.let { Txt(it) }
 		FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.s2), verticalArrangement = Arrangement.spacedBy(Space.s2)) {
 			choices()
+		}
+	}
+}
+
+/** Where the weather is for: the phone's place, or a city found by name. */
+@Composable
+private fun WeatherPlaceSection(m: SettingsModel) {
+	var query by rememberSaveable { mutableStateOf("") }
+	val palette = LocalPalette.current
+	val city = m.weatherCity ?: BUENOS_AIRES.name
+	Section(stringResource(R.string.settings_weather)) {
+		Choice(stringResource(R.string.settings_weather_device), m.weatherFromDevice, m.onWeatherFromDevice)
+		Choice(city, !m.weatherFromDevice, m.onWeatherFromCity)
+	}
+	BasicTextField(
+		value = query,
+		onValueChange = { query = it },
+		singleLine = true,
+		textStyle = TextStyle(color = palette.fg, fontFamily = Mono, fontSize = Type.step0),
+		cursorBrush = palette.brush,
+		keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+		keyboardActions = KeyboardActions(onSearch = { m.onCitySearch(query) }),
+		modifier = Modifier
+			.fillMaxWidth()
+			.padding(top = Space.s2)
+			.defaultMinSize(minHeight = Space.s7)
+			.drawBehind { drawLine(palette.brush, Offset(0f, size.height), Offset(size.width, size.height), Lw.toPx()) }
+			.padding(vertical = Space.s3),
+		decorationBox = { field ->
+			Box(contentAlignment = Alignment.CenterStart) {
+				if (query.isEmpty()) Txt(stringResource(R.string.settings_weather_find))
+				field()
+			}
+		},
+	)
+	Column(Modifier.padding(top = Space.s2)) {
+		m.cityResults.forEach { p ->
+			Box(
+				Modifier.fillMaxWidth().defaultMinSize(minHeight = Space.s7).clickable { m.onCityPick(p); query = "" },
+				contentAlignment = Alignment.CenterStart,
+			) { Txt(p.name) }
 		}
 	}
 }

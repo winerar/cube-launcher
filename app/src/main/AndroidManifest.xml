@@ -5,6 +5,8 @@
 	<!-- today: the forecast from open-meteo, and the calendar once allowed -->
 	<uses-permission android:name="android.permission.INTERNET" />
 	<uses-permission android:name="android.permission.READ_CALENDAR" />
+	<!-- the weather where the phone is, to about a kilometre; never precise, never in the background -->
+	<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
 	<queries>
 		<intent>

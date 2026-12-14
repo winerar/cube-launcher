@@ -18,9 +18,9 @@ CubeApp (process)            prefs · apps repository · system actions; plain c
 | `faces/` | one file per face; `Shared` app row and icon | draws from parameters; the stateful wrapper only reads clocks and the like |
 | `data/` | `Prefs` (SharedPreferences as Compose state), `AppsRepository` (apps and icons, process-wide), `AppSearch` (pure) | no Compose UI |
 | `data/notes/` | `NotesFile` (interface) and `SafNotesFile` (a file in a picked folder), `NotesEditor` (debounced saving, reload when clean) | the editor never loses typing: a reload waits for unsaved text, a write is never cancelled half-way |
-| `data/today/` | `Weather` (Open-Meteo, parsing, sky words), `WeatherRepository` (file cache, fetch on demand), `Agenda` (calendar instances, grouping by day) | no background work: today fetches when it is opened |
+| `data/today/` | `Place` (rounding, choice: phone, city, Buenos Aires; request URLs; city search), `Weather` (parsing, sky words), `WeatherRepository` (file cache keyed by place, fetch on demand), `Agenda` (calendar instances, grouping by day) | no background work: today fetches when it is opened |
 | `icons/` | `AppEntry` (immutable), `Masks` (bitmap work), `LineIcons` (our pack) | runs off the main thread |
-| `system/` | `SystemActions` (every intent, never throws), `Clock` (minute tick, battery) | the only code that starts activities |
+| `system/` | `SystemActions` (every intent, never throws), `Clock` (minute tick, battery), `Location` (coarse fix and town name, LocationManager and Geocoder, no Play services) | the only code that starts activities |
 | `ui/` | `Tokens`, `Atoms` | the design system; no logic |
 
 ## Light
@@ -58,7 +58,8 @@ CubeApp (process)            prefs · apps repository · system actions; plain c
 - `scripts/check.sh`: strings, lint (warnings are errors), unit tests, screenshot tests,
   release build. Kotlin warnings are errors too.
 - Unit tests: `NavTest`, `AppSearchTest`, `MasksTest`, `PrefsTest`, `NotesEditorTest`,
-  `WeatherTest` (parsing, cache, bad answers), `AgendaTest` (all-day dates, time zones),
+  `WeatherTest` (parsing, cache by place and age, bad answers, offline search), `PlaceTest`
+  (rounding, choice, URLs, city search), `AgendaTest` (all-day dates, time zones),
   `FolderNameTest`. Time-dependent code takes a clock and a dispatcher, so tests run in
   virtual time.
 - Screenshots: every face, a turn caught a third of the way, invert, Spanish.

@@ -37,7 +37,7 @@ To go back to the HyperOS launcher, pick it in the same setting; it is never rem
 | apps | every app, a–z | none |
 | search | the keyboard opens at once; finds apps, contacts and notes | contacts |
 | notes | one Markdown file, `notes.md`, in a folder you pick, so any cloud sync carries it; saved as you pause typing and when you leave the face | none (the system folder picker) |
-| today | weather for Buenos Aires from Open-Meteo (now and three days, cached, fetched only when the face opens and the copy is over 30 minutes old); the next 7 days of the calendar | internet; calendar, asked on the face |
+| today | weather from Open-Meteo where the phone is (coarse location, rounded to about a km, last known fix first, never tracked), or for a city picked in settings, Buenos Aires by default; now and three days, cached, fetched only when the face opens and the copy is over 30 minutes old or for another place; the next 7 days of the calendar | internet; coarse location and calendar, each asked on the face |
 | settings | pinned apps, theme, invert, icons, notes folder, language, default home | none |
 
 Each permission is asked for only when its face is opened, and the face works (with less)

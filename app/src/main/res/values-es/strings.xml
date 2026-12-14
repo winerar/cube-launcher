@@ -79,7 +79,7 @@
 	<string name="settings_notes">carpeta de notas</string>
 	<string name="settings_notes_none">todavía no hay carpeta.</string>
 
-	<string name="today_weather">clima · buenos aires</string>
+	<string name="today_weather">clima · %1$s</string>
 	<string name="today_no_weather">todavía no hay clima. llega con internet.</string>
 	<string name="today_now">%1$d° %2$s</string>
 	<string name="today_wind">viento %1$d km/h</string>
@@ -102,4 +102,10 @@
 	<string name="sky_snow">nieve</string>
 	<string name="sky_showers">chaparrones</string>
 	<string name="sky_storm">tormenta</string>
+
+	<string name="place_here">aquí</string>
+	<string name="today_use_location">clima donde estoy →</string>
+	<string name="settings_weather">clima para</string>
+	<string name="settings_weather_device">donde estoy</string>
+	<string name="settings_weather_find">buscar una ciudad</string>
 </resources>

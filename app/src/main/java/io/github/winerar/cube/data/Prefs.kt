@@ -3,6 +3,7 @@ package io.github.winerar.cube.data
 import android.content.Context
 import androidx.core.content.edit
 import androidx.compose.runtime.mutableStateOf
+import io.github.winerar.cube.data.today.Place
 import io.github.winerar.cube.ui.Lines
 
 /** Where an app's icon comes from after our own drawing. */
@@ -36,6 +37,19 @@ class Prefs(context: Context) {
 		get() = notesFolderState.value
 		set(v) { notesFolderState.value = v; sp.edit { putString(NOTES, v) } }
 
+	private val cityState = mutableStateOf(Place.decode(sp.getString(CITY, null)))
+	private val useDeviceState = mutableStateOf(sp.getBoolean(USE_DEVICE, true))
+
+	/** The city picked for the weather; null for the default. */
+	var weatherCity: Place?
+		get() = cityState.value
+		set(v) { cityState.value = v; sp.edit { putString(CITY, v?.encode()) } }
+
+	/** Weather for where the phone is, when location is allowed. */
+	var weatherFromDevice: Boolean
+		get() = useDeviceState.value
+		set(v) { useDeviceState.value = v; sp.edit { putBoolean(USE_DEVICE, v) } }
+
 	/** Pinned apps on the home face, as AppEntry.key strings, in order. */
 	val pinned: List<String> get() = pinnedState.value
 
@@ -50,6 +64,8 @@ class Prefs(context: Context) {
 		const val ICONS = "icons"
 		const val PINNED = "pinned"
 		const val NOTES = "notes_folder"
+		const val CITY = "weather_city"
+		const val USE_DEVICE = "weather_device"
 
 		inline fun <reified E : Enum<E>> enumOr(name: String?, fallback: E): E =
 			enumValues<E>().firstOrNull { it.name == name } ?: fallback

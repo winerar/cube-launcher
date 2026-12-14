@@ -18,6 +18,8 @@ import io.github.winerar.cube.faces.SettingsModel
 import io.github.winerar.cube.data.notes.NotesEditor
 import io.github.winerar.cube.data.today.Event
 import io.github.winerar.cube.data.today.SAMPLE
+import io.github.winerar.cube.data.today.BUENOS_AIRES
+import io.github.winerar.cube.data.today.Place
 import io.github.winerar.cube.data.today.byDay
 import io.github.winerar.cube.data.today.parseForecast
 import io.github.winerar.cube.faces.NotesContent
@@ -62,19 +64,26 @@ class CubeScreenshotTest {
 			)
 			FaceId.Apps -> AppsFace(apps, emptyList(), IconSource.Filled, {}, {}, {}, initialOpen = apps[3].key)
 			FaceId.Search -> SearchFace(active = false, apps, IconSource.Filled, {}, {}, initialQuery = query)
-			FaceId.Settings -> SettingsFace(SettingsModel(lines, inverted, IconSource.Filled, isHome = false, version = "0.2.0"))
+			FaceId.Settings -> SettingsFace(
+				SettingsModel(
+					lines, inverted, IconSource.Filled, isHome = false, version = "0.2.0",
+					weatherFromDevice = false,
+					cityResults = listOf(Place("Córdoba, Argentina", -31.41, -64.18), Place("Córdoba, Andalusia, Spain", 37.89, -4.77)),
+				),
+			)
 			FaceId.Notes -> NotesContent(
 				folder = if (empty) null else "Documents/notes",
 				text = "# lunes\n\n- comprar yerba\n- llamar a mamá\n\n## cube\n\nprobar los gestos en el xiaomi.",
 				status = NotesEditor.Status.Saved, onEdit = {}, onPick = {},
 			)
 			FaceId.Today -> TodayContent(
-				forecast = if (empty) null else parseForecast(SAMPLE),
+				forecast = if (empty) null else parseForecast(SAMPLE, BUENOS_AIRES),
 				today = LocalDate.of(2026, 12, 14),
 				agenda = if (empty) null else byDay(agenda, ZoneOffset.UTC),
 				times = DateTimeFormatter.ofPattern("HH:mm"),
 				zone = ZoneOffset.UTC,
 				onAllow = {},
+				onAskLocation = if (empty) null else ({}),
 			)
 		}
 	}
@@ -106,6 +115,10 @@ class CubeScreenshotTest {
 	@Test fun apps() = shot("cube-apps", FaceId.Apps)
 	@Test fun search() = shot("cube-search", FaceId.Search, query = "m")
 	@Test fun settings() = shot("cube-settings", FaceId.Settings)
+
+	@Test
+	@Config(qualifiers = "w393dp-h1500dp-xxhdpi")
+	fun settingsTall() = shot("cube-settings-tall", FaceId.Settings)
 	@Test fun notes() = shot("cube-notes", FaceId.Notes)
 	@Test fun notesNoFolder() = shot("cube-notes-empty", FaceId.Notes, empty = true)
 	@Test fun today() = shot("cube-today", FaceId.Today)

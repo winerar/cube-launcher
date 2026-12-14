@@ -28,6 +28,10 @@ import io.github.winerar.cube.faces.SettingsFace
 import io.github.winerar.cube.faces.SettingsModel
 import io.github.winerar.cube.faces.NotesFace
 import io.github.winerar.cube.faces.TodayFace
+import io.github.winerar.cube.faces.WeatherPlace
+import io.github.winerar.cube.data.today.Place
+import androidx.compose.ui.platform.LocalConfiguration
+import android.Manifest
 import io.github.winerar.cube.faces.folderName
 import io.github.winerar.cube.probe.ProbeScreen
 import io.github.winerar.cube.ui.LocalPalette
@@ -48,6 +52,14 @@ fun Launcher(app: CubeApp, home: HomePress, resumes: Int) {
 	val apps by app.apps.apps.collectAsState()
 	val forecast by app.weather.forecast.collectAsState()
 	val context = LocalContext.current
+	var locationAllowed by remember(resumes) { mutableStateOf(app.location.allowed()) }
+	val askLocation = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+		locationAllowed = granted
+		// a refusal means: use the city, and stop asking
+		prefs.weatherFromDevice = granted
+	}
+	var cities by remember { mutableStateOf(emptyList<Place>()) }
+	val language = LocalConfiguration.current.locales[0].language
 	val notes = remember(prefs.notesFolder) { prefs.notesFolder?.let(app::notesIn) }
 	val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
 		if (uri != null) {
@@ -101,10 +113,35 @@ fun Launcher(app: CubeApp, home: HomePress, resumes: Int) {
 						onProbe = { probe = true },
 						notesFolder = prefs.notesFolder?.let(::folderName),
 						onNotesFolder = { pickFolder.launch(null) },
+						weatherFromDevice = prefs.weatherFromDevice,
+						weatherCity = prefs.weatherCity?.name,
+						cityResults = cities,
+						onWeatherFromDevice = {
+							if (locationAllowed) prefs.weatherFromDevice = true
+							else askLocation.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+						},
+						onWeatherFromCity = { prefs.weatherFromDevice = false },
+						onCitySearch = { q -> scope.launch { cities = app.weather.search(q, language) } },
+						onCityPick = { p ->
+							prefs.weatherCity = p
+							prefs.weatherFromDevice = false
+							cities = emptyList()
+						},
 					),
 				)
 				FaceId.Notes -> NotesFace(active, prefs.notesFolder, notes) { pickFolder.launch(null) }
-				FaceId.Today -> TodayFace(active, forecast, onShown = app.weather::refresh)
+				FaceId.Today -> TodayFace(
+					active, forecast,
+					WeatherPlace(
+						useDevice = prefs.weatherFromDevice,
+						city = prefs.weatherCity,
+						locationAllowed = locationAllowed,
+						location = app.location,
+						onAskLocation = { askLocation.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
+					),
+					onShowCached = app.weather::showCached,
+					onRefresh = app.weather::refresh,
+				)
 			}
 		}
 	}

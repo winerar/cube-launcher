@@ -38,7 +38,8 @@ class WeatherTest {
 
 	@Test
 	fun parsesTheForecast() {
-		val f = parseForecast(SAMPLE)
+		val f = parseForecast(SAMPLE, BUENOS_AIRES)
+		assertEquals(BUENOS_AIRES, f.place)
 		assertEquals(LocalDateTime.of(2026, 12, 14, 21, 45), f.time)
 		assertEquals(25, f.temperature)
 		assertEquals(Sky.Cloudy, f.sky)
@@ -67,38 +68,61 @@ class WeatherTest {
 	@Test
 	fun fetchesOnceThenUsesTheCache() = runTest {
 		var now = 1_000_000_000L
-		var fetches = 0
+		val urls = mutableListOf<String>()
 		val io = StandardTestDispatcher(testScheduler)
-		fun repo() = WeatherRepository(context, this, { fetches++; SAMPLE }, { now }, 30 * 60_000L, io)
+		fun repo() = WeatherRepository(context, this, { urls += it; SAMPLE }, { now }, 30 * 60_000L, io)
 
 		val first = repo()
-		first.refresh()
+		first.refresh(BUENOS_AIRES)
 		advanceUntilIdle()
-		assertEquals(1, fetches)
+		assertEquals(1, urls.size)
 		assertEquals(25, first.forecast.value?.temperature)
 
-		// a new process ten minutes later: the cached copy, no request
+		// a new process ten minutes later: the cached copy at once, and no request
 		now += 10 * 60_000L
 		val second = repo()
-		second.refresh()
+		second.showCached()
 		advanceUntilIdle()
-		assertEquals(1, fetches)
-		assertEquals(25, second.forecast.value?.temperature)
+		assertEquals(BUENOS_AIRES, second.forecast.value?.place)
+		second.refresh(BUENOS_AIRES)
+		advanceUntilIdle()
+		assertEquals(1, urls.size)
+
+		// the same spot under a new name (the geocoder answered): renamed, no request
+		second.refresh(BUENOS_AIRES.copy(name = "san nicolás", lat = -34.6111))
+		advanceUntilIdle()
+		assertEquals(1, urls.size)
+		assertEquals("san nicolás", second.forecast.value?.place?.name)
+
+		// somewhere else: asks at once, however fresh the copy
+		val madrid = Place("madrid", 40.42, -3.7)
+		second.refresh(madrid)
+		advanceUntilIdle()
+		assertEquals(2, urls.size)
+		assertEquals(madrid, second.forecast.value?.place)
 
 		// half an hour later it asks again
 		now += 30 * 60_000L
-		second.refresh()
+		second.refresh(madrid)
 		advanceUntilIdle()
-		assertEquals(2, fetches)
+		assertEquals(3, urls.size)
 	}
 
 	@Test
 	fun aBadAnswerIsNotCached() = runTest {
 		val io = StandardTestDispatcher(testScheduler)
 		val repo = WeatherRepository(context, this, { "<html>oops</html>" }, { 0L }, 1L, io)
-		repo.refresh()
+		repo.refresh(BUENOS_AIRES)
 		advanceUntilIdle()
 		assertNull(repo.forecast.value)
 		assertEquals(false, File(context.filesDir, "weather.json").exists())
+	}
+
+	@Test
+	fun searchIsEmptyOffline() = runTest {
+		val io = StandardTestDispatcher(testScheduler)
+		val repo = WeatherRepository(context, this, { error("offline") }, { 0L }, 1L, io)
+		assertEquals(emptyList<Place>(), repo.search("lima", "es"))
+		assertEquals(emptyList<Place>(), repo.search("  ", "es"))
 	}
 }

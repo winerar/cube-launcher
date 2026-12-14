@@ -33,7 +33,10 @@ import io.github.winerar.cube.cube.ReportScroll
 import io.github.winerar.cube.cube.faceName
 import io.github.winerar.cube.data.today.Event
 import io.github.winerar.cube.data.today.Forecast
+import io.github.winerar.cube.data.today.Place
 import io.github.winerar.cube.data.today.Sky
+import io.github.winerar.cube.data.today.choosePlace
+import io.github.winerar.cube.system.LocationSource
 import io.github.winerar.cube.data.today.byDay
 import io.github.winerar.cube.data.today.readAgenda
 import io.github.winerar.cube.ui.FrameButton
@@ -51,20 +54,44 @@ private const val AGENDA_DAYS = 7L
 /** Below this chance of rain (%) the forecast does not mention it. */
 private const val RAIN_WORTH_SAYING = 30
 
-/** Today: the weather here and the week's calendar. Reads the calendar only once allowed. */
+/** What the today face needs to know about where the weather is for, and how to change it. */
+class WeatherPlace(
+	val useDevice: Boolean,
+	val city: Place?,
+	val locationAllowed: Boolean,
+	val location: LocationSource,
+	val onAskLocation: () -> Unit,
+)
+
+/**
+ * Today: the weather where you are (or the city picked) and the week's calendar. Shows the
+ * cached forecast at once; finds the place and asks for a new forecast when it opens.
+ */
 @Composable
-fun TodayFace(active: Boolean, forecast: Forecast?, onShown: () -> Unit) {
+fun TodayFace(
+	active: Boolean,
+	forecast: Forecast?,
+	where: WeatherPlace,
+	onShowCached: () -> Unit,
+	onRefresh: (Place) -> Unit,
+) {
 	val context = LocalContext.current
+	val locale = LocalConfiguration.current.locales[0]
+	val here = stringResource(R.string.place_here)
 	val zone = remember { ZoneId.systemDefault() }
 	var allowed by remember {
 		mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED)
 	}
 	var agenda by remember { mutableStateOf<List<Pair<LocalDate, List<Event>>>?>(null) }
 	val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed = it }
-	LaunchedEffect(active, allowed) {
+	LaunchedEffect(active, where.useDevice, where.city, where.locationAllowed) {
 		if (!active) return@LaunchedEffect
-		onShown()
-		if (allowed) {
+		onShowCached()
+		val device = if (where.useDevice && where.locationAllowed) where.location.current(locale, here) else null
+		onRefresh(choosePlace(where.useDevice, device, where.city))
+	}
+	LaunchedEffect(active, allowed) {
+		if (active && allowed) {
 			agenda = runCatching { byDay(readAgenda(context, LocalDate.now(zone), AGENDA_DAYS, zone), zone) }.getOrNull()
 		}
 	}
@@ -75,6 +102,7 @@ fun TodayFace(active: Boolean, forecast: Forecast?, onShown: () -> Unit) {
 		times = timeFormat(context),
 		zone = zone,
 		onAllow = { ask.launch(Manifest.permission.READ_CALENDAR) },
+		onAskLocation = if (where.useDevice && !where.locationAllowed) where.onAskLocation else null,
 	)
 }
 
@@ -94,6 +122,8 @@ fun TodayContent(
 	times: DateTimeFormatter,
 	zone: ZoneId,
 	onAllow: () -> Unit,
+	/** Set while the weather could follow the phone but location is not allowed yet. */
+	onAskLocation: (() -> Unit)? = null,
 ) {
 	val locale = LocalConfiguration.current.locales[0]
 	val days = remember(locale) { DateTimeFormatter.ofPattern("EEEE d", locale) }
@@ -113,7 +143,9 @@ fun TodayContent(
 		contentPadding = PaddingValues(Space.s2, Space.s4, Space.s2, Space.s5),
 	) {
 		item { FaceTitle(faceName(FaceId.Today)) }
-		item(contentType = LABEL) { Label(stringResource(R.string.today_weather)) }
+		item(contentType = LABEL) {
+			Label(stringResource(R.string.today_weather, forecast?.place?.name ?: "…"))
+		}
 		item {
 			if (forecast == null) {
 				Txt(stringResource(R.string.today_no_weather))
@@ -128,6 +160,9 @@ fun TodayContent(
 							stringResource(R.string.today_updated, times.format(forecast.time)),
 						size = Type.stepM1, tracked = true,
 					)
+					onAskLocation?.let {
+						FrameButton(stringResource(R.string.today_use_location), it, Modifier.padding(vertical = Space.s2))
+					}
 					forecast.days.forEach { d ->
 						Row(Modifier.fillMaxWidth().padding(top = Space.s2)) {
 							Txt(dayName(d.date, true), Modifier.width(Space.s7 * 2), oneLine = true)

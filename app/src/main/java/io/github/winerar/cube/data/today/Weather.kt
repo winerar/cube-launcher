@@ -25,6 +25,7 @@ fun skyOf(code: Int): Sky = when (code) {
 data class Day(val date: LocalDate, val sky: Sky, val min: Int, val max: Int, val rain: Int)
 
 data class Forecast(
+	val place: Place,
 	/** The time of the reading, local to the place. */
 	val time: LocalDateTime,
 	val temperature: Int,
@@ -33,22 +34,8 @@ data class Forecast(
 	val days: List<Day>,
 )
 
-/** Where the weather is for: Buenos Aires, fixed for now. */
-object Place {
-	const val LATITUDE = -34.61
-	const val LONGITUDE = -58.38
-	const val ZONE = "America/Argentina/Buenos_Aires"
-}
-
-/** The one request the face makes: now, and three days. No key, no account. */
-val FORECAST_URL = "https://api.open-meteo.com/v1/forecast" +
-	"?latitude=${Place.LATITUDE}&longitude=${Place.LONGITUDE}" +
-	"&current=temperature_2m,weather_code,wind_speed_10m" +
-	"&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
-	"&timezone=${Place.ZONE.replace("/", "%2F")}&forecast_days=3"
-
 /** Reads Open-Meteo's answer. Throws on anything it does not recognise. */
-fun parseForecast(json: String): Forecast {
+fun parseForecast(json: String, place: Place): Forecast {
 	val root = JSONObject(json)
 	val now = root.getJSONObject("current")
 	val daily = root.getJSONObject("daily")
@@ -63,6 +50,7 @@ fun parseForecast(json: String): Forecast {
 		)
 	}
 	return Forecast(
+		place = place,
 		time = LocalDateTime.parse(now.getString("time")),
 		temperature = now.getDouble("temperature_2m").roundToInt(),
 		sky = skyOf(now.getInt("weather_code")),
