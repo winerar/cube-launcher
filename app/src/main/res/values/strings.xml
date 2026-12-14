@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Every string is lowercase, like the site. values-es/strings.xml has the same keys. -->
+<resources>
+	<string name="app_name" translatable="false">cube</string>
+
+	<string name="probe_title">/probe</string>
+	<string name="probe_lead">test build %1$s. before the real launcher, this screen checks how hyperos gestures behave with a home screen of our own, and where the icons should come from.</string>
+
+	<string name="home_title">home screen</string>
+	<string name="home_is_default">cube is the home screen</string>
+	<string name="home_not_default">cube is not the home screen yet</string>
+	<string name="home_set">set as home →</string>
+	<string name="home_nav">navigation: %1$s</string>
+	<string name="nav_gestures">gestures</string>
+	<string name="nav_three_buttons">3 buttons</string>
+	<string name="nav_two_buttons">2 buttons</string>
+	<string name="nav_unknown">unknown</string>
+	<string name="home_try">try, and tell what happens:</string>
+	<string name="step_1">press home: you land here.</string>
+	<string name="step_2">swipe up from the bottom: home again.</string>
+	<string name="step_3">swipe up and hold: recent apps. watch the animation.</string>
+	<string name="step_4">swipe in from the left or right edge: back. here it does nothing.</string>
+	<string name="step_5">open an app from the list below, then go home with a gesture.</string>
+
+	<string name="theme_title">theme</string>
+	<string name="theme_prism">prism</string>
+	<string name="theme_mono">black and white</string>
+
+	<string name="lines_title">line weight</string>
+	<string name="lines_px">1 px</string>
+	<string name="lines_dp">1 dp</string>
+	<string name="lines_note">which one looks like the site?</string>
+
+	<string name="icons_title">icons</string>
+	<string name="icons_loading">reading apps…</string>
+	<string name="icons_counts">%1$d apps · %2$d with a mono layer · %3$d without</string>
+	<string name="icons_note">tap a row to open the app</string>
+	<string name="col_filled">filled</string>
+	<string name="col_outline">outline</string>
+	<string name="col_silhouette">shape</string>
+	<string name="col_ours">ours</string>
+</resources>

@@ -1,0 +1,94 @@
+package io.github.winerar.cube.ui
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Matrix
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+
+/** Text as the site sets it: the one font, lowercase, white. */
+@Composable
+fun Txt(
+	text: String,
+	modifier: Modifier = Modifier,
+	size: TextUnit = Type.step0,
+	bold: Boolean = false,
+	tracked: Boolean = false,
+	tight: Boolean = false,
+	oneLine: Boolean = false,
+) {
+	BasicText(
+		text = text.lowercase(),
+		modifier = modifier,
+		maxLines = if (oneLine) 1 else Int.MAX_VALUE,
+		overflow = if (oneLine) TextOverflow.Ellipsis else TextOverflow.Clip,
+		style = TextStyle(
+			color = Ink.fg,
+			fontFamily = Mono,
+			fontSize = size,
+			fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
+			letterSpacing = if (tracked) Type.track else if (tight) Type.trackTight else TextUnit.Unspecified,
+			lineHeight = size * Type.lh,
+		),
+	)
+}
+
+/** A white alpha mask painted with the ink: the prism or plain white. */
+@Composable
+fun InkMask(bitmap: ImageBitmap, brush: Brush, size: Dp = IconSize) {
+	Image(
+		bitmap = bitmap,
+		contentDescription = null,
+		modifier = Modifier
+			.size(size)
+			.graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
+			.drawWithContent {
+				drawContent()
+				drawRect(brush, blendMode = BlendMode.SrcIn)
+			},
+	)
+}
+
+/** A line icon from a 24-unit path, stroked at the line weight whatever its size. */
+@Composable
+fun LineIcon(d: String, brush: Brush, size: Dp = IconSize) {
+	val path = remember(d) { PathParser().parsePathString(d).toPath() }
+	Canvas(Modifier.size(size)) {
+		val scaled = Path().apply {
+			addPath(path)
+			transform(Matrix().apply { scale(this@Canvas.size.minDimension / 24f, this@Canvas.size.minDimension / 24f) })
+		}
+		drawPath(scaled, brush, style = Stroke(width = Lw.toPx(), cap = StrokeCap.Square, join = StrokeJoin.Miter))
+	}
+}
+
+/** The last resort for an icon: the first letter in a frame. */
+@Composable
+fun LetterIcon(letter: String, brush: Brush, size: Dp = IconSize) {
+	Box(Modifier.size(size).border(Lw, brush, RectangleShape), contentAlignment = Alignment.Center) {
+		Txt(letter, size = Type.step0)
+	}
+}

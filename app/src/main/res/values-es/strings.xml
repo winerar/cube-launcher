@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="probe_title">/prueba</string>
+	<string name="probe_lead">versión de prueba %1$s. antes del launcher real, esta pantalla comprueba cómo se comportan los gestos de hyperos con una pantalla de inicio propia y de dónde deben salir los iconos.</string>
+
+	<string name="home_title">pantalla de inicio</string>
+	<string name="home_is_default">cube es la pantalla de inicio</string>
+	<string name="home_not_default">cube todavía no es la pantalla de inicio</string>
+	<string name="home_set">elegir como inicio →</string>
+	<string name="home_nav">navegación: %1$s</string>
+	<string name="nav_gestures">gestos</string>
+	<string name="nav_three_buttons">3 botones</string>
+	<string name="nav_two_buttons">2 botones</string>
+	<string name="nav_unknown">desconocida</string>
+	<string name="home_try">prueba y cuenta qué pasa:</string>
+	<string name="step_1">pulsa inicio: vuelves aquí.</string>
+	<string name="step_2">desliza hacia arriba desde abajo: inicio otra vez.</string>
+	<string name="step_3">desliza hacia arriba y mantén: apps recientes. fíjate en la animación.</string>
+	<string name="step_4">desliza desde el borde izquierdo o derecho: atrás. aquí no hace nada.</string>
+	<string name="step_5">abre una app de la lista de abajo y vuelve al inicio con un gesto.</string>
+
+	<string name="theme_title">tema</string>
+	<string name="theme_prism">prisma</string>
+	<string name="theme_mono">blanco y negro</string>
+
+	<string name="lines_title">grosor de línea</string>
+	<string name="lines_px">1 px</string>
+	<string name="lines_dp">1 dp</string>
+	<string name="lines_note">¿cuál se parece a la web?</string>
+
+	<string name="icons_title">iconos</string>
+	<string name="icons_loading">leyendo apps…</string>
+	<string name="icons_counts">%1$d apps · %2$d con capa monocromática · %3$d sin ella</string>
+	<string name="icons_note">toca una fila para abrir la app</string>
+	<string name="col_filled">relleno</string>
+	<string name="col_outline">contorno</string>
+	<string name="col_silhouette">forma</string>
+	<string name="col_ours">nuestro</string>
+</resources>
