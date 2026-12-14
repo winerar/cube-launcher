@@ -124,12 +124,6 @@ fun driftAt(ms: Long, motion: Motion = Motion()): Pose {
 	)
 }
 
-/** Floats per edge in [cubeEdges]'s output: x0, y0, x1, y1, then the edge's depth. */
-const val EDGE_FLOATS = 5
-
-/** Room for every edge a frame can draw. */
-fun edgeBuffer() = FloatArray(12 * EDGE_FLOATS)
-
 /** On screen an edge seen corner-on, at rest, is this share of its real length. */
 private val FORESHORTEN = sqrt(2f / 3f)
 
@@ -143,67 +137,90 @@ private fun reach(m: FloatArray) = abs(m[6]) + abs(m[7]) + abs(m[8])
 fun distanceOf(pose: Pose, spin: Float): Float = GLASS + pose.gap + reach(rotation(pose, spin))
 
 /**
- * Turns the cube by [pose], then by [spin] more about the screen's vertical axis (the home
- * screens' scroll and taps), and projects it in perspective around (cx, cy). [edge] is the
- * on-screen length of an edge seen corner-on at [DISTANCE].
- *
- * Writes the edges the eye sees into [out], [EDGE_FLOATS] floats each, and returns how
- * many. An edge is seen when one of its two faces turns towards the eye, so the cube reads
- * as solid; [seeThrough], every edge is seen, as through glass. Depth is the edge's middle
- * towards the eye, in half-edges: −√2 to √2.
+ * The cube as the eye sees it: its eight corners on screen with their depth, and the edges
+ * to draw between them. Filled by [projectCube]; made once and reused, frame after frame.
  */
-fun cubeEdges(pose: Pose, spin: Float, cx: Float, cy: Float, edge: Float, out: FloatArray, seeThrough: Boolean = false): Int {
+class Projection {
+	/** Corners on screen, and how far each is towards the eye, in half-edges. */
+	val x = FloatArray(8)
+	val y = FloatArray(8)
+	val z = FloatArray(8)
+
+	/**
+	 * The edges, as pairs of corners, and how many of each edge's two faces the eye sees:
+	 * 0 behind (seen only through glass), 1 on the outline, 2 inside it.
+	 */
+	val from = IntArray(12)
+	val to = IntArray(12)
+	val faces = IntArray(12)
+	var count = 0
+
+	/** The eye's distance from the centre. */
+	var distance = 0f
+
+	/** The corner nearest the eye: the one that touches the glass. */
+	fun nearest(): Int {
+		var near = 0
+		for (i in 1 until 8) if (z[i] > z[near]) near = i
+		return near
+	}
+
+	fun copyFrom(o: Projection) {
+		o.x.copyInto(x)
+		o.y.copyInto(y)
+		o.z.copyInto(z)
+		o.from.copyInto(from)
+		o.to.copyInto(to)
+		o.faces.copyInto(faces)
+		count = o.count
+		distance = o.distance
+	}
+}
+
+/**
+ * Turns the cube by [pose], then by [spin] more about the screen's vertical axis (the home
+ * screens' scroll and taps), and projects it in perspective around (cx, cy) into [out].
+ * [edge] is the on-screen length of an edge seen corner-on at [DISTANCE].
+ *
+ * An edge is drawn when one of its two faces turns towards the eye, so the cube reads as
+ * solid; [seeThrough], the edges behind are kept too, as through glass.
+ */
+fun projectCube(pose: Pose, spin: Float, cx: Float, cy: Float, edge: Float, out: Projection, seeThrough: Boolean = false) {
 	val m = rotation(pose, spin)
-	val p = corners(m)
 	val d = GLASS + pose.gap + reach(m)
 	val focal = focal(edge)
+	for (i in 0 until 8) {
+		val cx0 = corner(i, 0)
+		val cy0 = corner(i, 1)
+		val cz0 = corner(i, 2)
+		val x = m[0] * cx0 + m[1] * cy0 + m[2] * cz0
+		val y = m[3] * cx0 + m[4] * cy0 + m[5] * cz0
+		val z = m[6] * cx0 + m[7] * cy0 + m[8] * cz0
+		val s = focal / (d - z)
+		out.x[i] = cx + x * s
+		out.y[i] = cy - y * s
+		out.z[i] = z
+	}
 	// a face, the side of the cube on axis a at sign s, is seen when the eye is in front of
 	// its plane: its turned normal n has n·(eye − centre) > 0, that is n.z·d > 1
 	fun seen(axis: Int, sign: Float) = sign * m[6 + axis] * d > 1f
 	var n = 0
 	for (a in 0 until 8) for (along in 0..2) {
 		if (corner(a, along) > 0) continue
-		val b = a or (1 shl (2 - along))
 		val s1 = (along + 1) % 3
 		val s2 = (along + 2) % 3
-		if (!seeThrough && !seen(s1, corner(a, s1)) && !seen(s2, corner(a, s2))) continue
-		val o = n * EDGE_FLOATS
-		project(p, a, d, focal, cx, cy, out, o)
-		project(p, b, d, focal, cx, cy, out, o + 2)
-		out[o + 4] = (p[a * 3 + 2] + p[b * 3 + 2]) / 2
+		val faces = (if (seen(s1, corner(a, s1))) 1 else 0) + (if (seen(s2, corner(a, s2))) 1 else 0)
+		if (faces == 0 && !seeThrough) continue
+		out.from[n] = a
+		out.to[n] = a or (1 shl (2 - along))
+		out.faces[n] = faces
 		n++
 	}
-	return n
-}
-
-/** Where on screen the cube's nearest corner is: the point that touches the glass. */
-fun nearestCorner(pose: Pose, spin: Float, cx: Float, cy: Float, edge: Float, out: FloatArray) {
-	val m = rotation(pose, spin)
-	val p = corners(m)
-	var near = 0
-	for (i in 1 until 8) if (p[i * 3 + 2] > p[near * 3 + 2]) near = i
-	project(p, near, GLASS + pose.gap + reach(m), focal(edge), cx, cy, out, 0)
+	out.count = n
+	out.distance = d
 }
 
 private fun focal(edge: Float) = DISTANCE * edge / FORESHORTEN / 2
-
-/** The corners turned: x, y, z each, y up and z towards the eye. */
-private fun corners(m: FloatArray): FloatArray {
-	val p = FloatArray(24)
-	for (i in 0 until 8) {
-		val x = corner(i, 0)
-		val y = corner(i, 1)
-		val z = corner(i, 2)
-		for (r in 0..2) p[i * 3 + r] = m[r * 3] * x + m[r * 3 + 1] * y + m[r * 3 + 2] * z
-	}
-	return p
-}
-
-private fun project(p: FloatArray, i: Int, d: Float, focal: Float, cx: Float, cy: Float, out: FloatArray, o: Int) {
-	val s = focal / (d - p[i * 3 + 2])
-	out[o] = cx + p[i * 3] * s
-	out[o + 1] = cy - p[i * 3 + 1] * s
-}
 
 /** The rotation spin·pitch·yaw·roll as a row-major 3×3 matrix. */
 internal fun rotation(pose: Pose, spin: Float): FloatArray {

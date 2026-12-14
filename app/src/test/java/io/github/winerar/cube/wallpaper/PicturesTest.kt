@@ -83,6 +83,11 @@ class PicturesTest {
 			trailArt.draw(Canvas(trailShot), w, h, driftAt(ms), f * 0.02f, null, null, ms)
 		}
 		save("trail", trailShot)
+		// a corner up close: the lines meet sharp, mitred, with no overlap
+		val big = drawStill(w, h, CubeArt(Lines.Mono, false, density * 6))
+		save("corners", Bitmap.createBitmap(big, w / 2 - 450, (h * 0.55f).toInt() - 380, 900, 900))
+		val glassBig = drawStill(w, h, CubeArt(Lines.Mono, false, density * 6, seeThrough = true))
+		save("corners-glass", Bitmap.createBitmap(glassBig, w / 2 - 450, (h * 0.55f).toInt() - 380, 900, 900))
 		save("still-glass", drawStill(w, h, CubeArt(Lines.Prism, false, density, seeThrough = true)))
 		// the hit, full screen: the moment of touch and 200 ms later, the ring spreading
 		listOf(0L, 200L).forEach { after ->

@@ -3,15 +3,22 @@
 A live wallpaper for Android in the style of [winerar.github.io](https://winerar.github.io):
 a cube in thin lines, in the prism or plain ink, on a black or white page.
 
-- It **drifts**: it turns slowly about all three axes and comes near and goes, in real
-  perspective. Near edges are thicker and brighter than far ones, so it reads as a solid.
-- It **follows the home screen**: a swipe to the next page turns it a quarter, under the finger.
-- A **tap** on an empty spot of the home screen gives it a quarter turn.
-- It draws only while you see it, at most 60 frames a second, and stops when hidden.
+Each of these is a setting of its own:
 
-The app has one screen: a live preview, the settings (lines: prism or ink; page: black or
-white; motion: drifting or still) and two buttons, one to set the wallpaper, one to put a
-still cube on the lock screen for systems that allow no live wallpaper there.
+- **turning**: it turns slowly about all three axes, never repeating in a way the eye catches.
+- **depth**: it stays put, floats near and far, or **bounces**: falls towards the screen, hits
+  the glass with its nearest corner, and flies back; a ring spreads where it touched.
+- **pages**: a swipe to the next home screen page turns it a quarter, under the finger.
+- **taps**: a tap on an empty spot of the home screen gives it a quarter turn.
+
+And for the look: lines in the prism or plain ink, a black or white page, a **solid** or
+**glass** cube (glass shows the edges behind, dim), and a fading **trail** behind the edges.
+It is drawn in real perspective with sharp, mitred corners, only while you see it, at most
+60 frames a second.
+
+The app has one screen: a live preview, the settings, and two buttons, one to set the
+wallpaper, one to put a still cube on the lock screen for systems that allow no live
+wallpaper there.
 
 ## Install
 

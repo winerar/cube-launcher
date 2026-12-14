@@ -12,11 +12,16 @@ class PoseTest {
 	private val w = 1179f
 	private val h = 2619f
 	private val edge = w * EDGE_SHARE
-	private val out = edgeBuffer()
+	private val out = Projection()
 
-	private fun edges(pose: Pose, spin: Float = 0f): List<FloatArray> {
-		val n = cubeEdges(pose, spin, w / 2, h * CENTRE_SHARE, edge, out)
-		return List(n) { out.copyOfRange(it * EDGE_FLOATS, (it + 1) * EDGE_FLOATS) }
+	/** The edges drawn, each as x0, y0, x1, y1 and its middle's depth. */
+	private fun edges(pose: Pose, spin: Float = 0f, seeThrough: Boolean = false): List<FloatArray> {
+		projectCube(pose, spin, w / 2, h * CENTRE_SHARE, edge, out, seeThrough)
+		return List(out.count) {
+			val a = out.from[it]
+			val b = out.to[it]
+			floatArrayOf(out.x[a], out.y[a], out.x[b], out.y[b], (out.z[a] + out.z[b]) / 2)
+		}
 	}
 
 	private fun length(e: FloatArray) = hypot(e[2] - e[0], e[3] - e[1])
@@ -118,8 +123,12 @@ class PoseTest {
 
 	@Test
 	fun seeThroughEveryEdgeShows() {
-		val n = cubeEdges(ICON_POSE, 0f, w / 2, h * CENTRE_SHARE, edge, out, seeThrough = true)
-		assertEquals(12, n)
+		val all = edges(ICON_POSE, seeThrough = true)
+		assertEquals(12, all.size)
+		// the three behind meet at the far corner; six make the outline, three are inside it
+		assertEquals(3, (0 until out.count).count { out.faces[it] == 0 })
+		assertEquals(6, (0 until out.count).count { out.faces[it] == 1 })
+		assertEquals(3, (0 until out.count).count { out.faces[it] == 2 })
 	}
 
 	@Test
@@ -141,10 +150,4 @@ class PoseTest {
 		assertTrue(driftAt(BOUNCE_MS / 2 + 2000, bounce).yaw != ICON_POSE.yaw)
 	}
 
-	@Test
-	fun farEdgesAreFainter() {
-		assertEquals(1f, inkAt(1.4f), 1e-6f)
-		assertTrue(inkAt(-1.4f) < 0.35f)
-		assertTrue(inkAt(0f) in 0.5f..0.8f)
-	}
 }
