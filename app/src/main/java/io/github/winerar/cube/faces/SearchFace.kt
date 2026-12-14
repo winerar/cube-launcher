@@ -37,7 +37,7 @@ import io.github.winerar.cube.cube.FaceId
 import io.github.winerar.cube.cube.ReportScroll
 import io.github.winerar.cube.cube.faceName
 import io.github.winerar.cube.data.IconSource
-import io.github.winerar.cube.data.key
+import io.github.winerar.cube.data.match
 import io.github.winerar.cube.icons.AppEntry
 import io.github.winerar.cube.ui.LocalPalette
 import io.github.winerar.cube.ui.Lw
@@ -45,21 +45,6 @@ import io.github.winerar.cube.ui.Mono
 import io.github.winerar.cube.ui.Space
 import io.github.winerar.cube.ui.Txt
 import io.github.winerar.cube.ui.Type
-import java.text.Normalizer
-
-/** Lowercase, accents dropped: "Cámara" matches "cam". */
-internal fun fold(s: String): String =
-	Normalizer.normalize(s, Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").lowercase()
-
-/** Apps whose name has every word typed, those starting with the query first. */
-internal fun match(apps: List<AppEntry>, query: String): List<AppEntry> {
-	val q = fold(query.trim())
-	if (q.isEmpty()) return emptyList()
-	val words = q.split(' ').filter { it.isNotEmpty() }
-	return apps
-		.filter { app -> fold(app.label).let { name -> words.all { it in name } } }
-		.sortedBy { if (fold(it.label).startsWith(q)) 0 else 1 }
-}
 
 /**
  * Search: the keyboard opens as soon as the face is in front. Enter opens the first app;
@@ -116,7 +101,7 @@ fun SearchFace(
 			state = list,
 			contentPadding = PaddingValues(Space.s2, Space.s4, Space.s2, Space.s5),
 		) {
-			items(found, key = { it.key }) { app -> AppRow(app, source, onOpen = { onOpen(app) }) }
+			items(found, key = { it.key }, contentType = { ROW }) { app -> AppRow(app, source, onOpen = { onOpen(app) }) }
 			if (query.isNotBlank()) {
 				item {
 					Box(

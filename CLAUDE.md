@@ -51,12 +51,24 @@ python3 scripts/strings_check.py   # en/es strings only, in a second
 
 ## Map
 
-- `cube/Nav.kt` where faces sit and how turns move between them (pure, unit-tested);
-  `cube/CubeState.kt` the turn state machine; `cube/Cube.kt` drawing, swipes, edges.
-- `faces/*Face.kt` one file per face; `faces/Shared.kt` app icon and row.
-- `data/Prefs.kt` settings as Compose state; `data/Apps.kt` the app list, kept current.
-- `Launcher.kt` wires faces to the system; `probe/` the icon and gesture probe.
-- Screenshots: `CubeScreenshotTest` (every face, a turn caught halfway), `ProbeScreenshotTest`.
+See [docs/architecture.md](docs/architecture.md) for layers and the reasons behind them.
+
+- `CubeApp.kt` the process graph; `MainActivity.kt`; `Launcher.kt` wiring.
+- `cube/` model, state machine, scene, swipes, face frame. `faces/` one file per face.
+- `data/` prefs, apps repository, search. `icons/` entry, masks, our pack.
+  `system/` intents, clock, battery. `ui/` tokens and atoms. `probe/` the test screen.
+
+## Performance rules (the goals are light, fast, smooth)
+
+- Nothing in a turn may compose or lay out: animate through `graphicsLayer { }` lambdas
+  and draw-phase state reads only.
+- No `CompositingStrategy.Offscreen`, `saveLayer` or `alpha` < 1 on list items or icons.
+- Bitmaps are made off the main thread and reused; never decode or scale in composition.
+- Lazy lists: stable `key` and `contentType` on every item.
+- Remember objects that are compared by identity (palettes, brushes, paths, formatters).
+- No timers for things the system broadcasts (time, battery, packages).
+- No new dependency without a reason in the commit message; check the APK size
+  (`scripts/build.sh`) when adding one.
 
 ## Code rules
 

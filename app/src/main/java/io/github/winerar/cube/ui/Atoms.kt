@@ -1,6 +1,7 @@
 package io.github.winerar.cube.ui
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -13,18 +14,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -59,33 +62,42 @@ fun Txt(
 	)
 }
 
-/** A white alpha mask painted with the ink: the prism or plain white. */
+/**
+ * A white alpha mask painted with the ink. The paint is baked into a bitmap once per mask
+ * and palette, so drawing it is a plain bitmap draw: no offscreen layer per icon on every
+ * frame of a turn.
+ */
 @Composable
 fun InkMask(bitmap: ImageBitmap, brush: Brush, size: Dp = IconSize) {
-	Image(
-		bitmap = bitmap,
-		contentDescription = null,
-		modifier = Modifier
-			.size(size)
-			.graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
-			.drawWithContent {
-				drawContent()
-				drawRect(brush, blendMode = BlendMode.SrcIn)
-			},
-	)
+	val tinted = remember(bitmap, brush) { tint(bitmap, brush) }
+	Image(tinted, contentDescription = null, modifier = Modifier.size(size))
 }
 
-/** A line icon from a 24-unit path, stroked at the line weight whatever its size. */
+private fun tint(mask: ImageBitmap, brush: Brush): ImageBitmap {
+	val out = ImageBitmap(mask.width, mask.height)
+	CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(out), Size(mask.width.toFloat(), mask.height.toFloat())) {
+		drawImage(mask)
+		drawRect(brush, blendMode = BlendMode.SrcIn)
+	}
+	out.prepareToDraw()
+	return out
+}
+
+/** A line icon from a 24-unit path, stroked at the line weight whatever its size. The scaled path is built once per size. */
 @Composable
 fun LineIcon(d: String, brush: Brush, size: Dp = IconSize) {
 	val path = remember(d) { PathParser().parsePathString(d).toPath() }
-	Canvas(Modifier.size(size)) {
-		val scaled = Path().apply {
-			addPath(path)
-			transform(Matrix().apply { scale(this@Canvas.size.minDimension / 24f, this@Canvas.size.minDimension / 24f) })
-		}
-		drawPath(scaled, brush, style = Stroke(width = Lw.toPx(), cap = StrokeCap.Square, join = StrokeJoin.Miter))
-	}
+	Spacer(
+		Modifier.size(size).drawWithCache {
+			val k = this.size.minDimension / 24f
+			val scaled = Path().apply {
+				addPath(path)
+				transform(Matrix().apply { scale(k, k) })
+			}
+			val stroke = Stroke(width = Lw.toPx(), cap = StrokeCap.Square, join = StrokeJoin.Miter)
+			onDrawBehind { drawPath(scaled, brush, style = stroke) }
+		},
+	)
 }
 
 /** A frame one line thick in the ink, with room around its content: a button. */

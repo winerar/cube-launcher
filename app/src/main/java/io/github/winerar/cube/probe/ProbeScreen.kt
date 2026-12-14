@@ -1,8 +1,6 @@
 package io.github.winerar.cube.probe
 
-import android.app.role.RoleManager
 import android.content.Context
-import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -25,7 +23,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,8 +42,7 @@ import androidx.compose.ui.unit.dp
 import io.github.winerar.cube.BuildConfig
 import io.github.winerar.cube.R
 import io.github.winerar.cube.icons.AppEntry
-import io.github.winerar.cube.icons.launch
-import io.github.winerar.cube.icons.loadApps
+import io.github.winerar.cube.system.SystemActions
 import io.github.winerar.cube.ui.IconSize
 import io.github.winerar.cube.ui.Ink
 import io.github.winerar.cube.ui.InkMask
@@ -65,21 +61,14 @@ import io.github.winerar.cube.ui.inkBrush
  * four icon sources side by side for every installed app.
  */
 @Composable
-fun ProbeScreen(resumes: Int) {
+fun ProbeScreen(apps: List<AppEntry>?, actions: SystemActions, resumes: Int) {
 	val context = LocalContext.current
-	val density = LocalDensity.current
-	val sizePx = with(density) { IconSize.roundToPx() }
-	val linePx = with(density) { Lw.roundToPx() }.coerceAtLeast(1)
-	var apps by remember { mutableStateOf<List<AppEntry>?>(null) }
-	LaunchedEffect(Unit) { apps = loadApps(context, sizePx, linePx) }
 	ProbeContent(
 		apps = apps,
-		isHome = remember(resumes) { isDefaultHome(context) },
+		isHome = remember(resumes) { actions.isDefaultHome() },
 		nav = remember(resumes) { navigationMode(context) },
-		onSetHome = {
-			context.startActivity(Intent(Settings.ACTION_HOME_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-		},
-		onOpen = { launch(context, it) },
+		onSetHome = actions::homeSettings,
+		onOpen = actions::open,
 	)
 }
 
@@ -233,9 +222,6 @@ private fun LineSample(label: String, width: Dp, brush: Brush) {
 private fun Modifier.topLine(brush: Brush) = drawBehind {
 	drawLine(brush, Offset(0f, 0f), Offset(size.width, 0f), strokeWidth = Lw.toPx())
 }
-
-private fun isDefaultHome(context: Context): Boolean =
-	context.getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_HOME)
 
 /** The system's navigation mode: AOSP's setting, then HyperOS's full-screen gesture switch. */
 private fun navigationMode(context: Context): Int {

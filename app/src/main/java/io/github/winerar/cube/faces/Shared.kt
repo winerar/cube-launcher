@@ -22,6 +22,10 @@ import io.github.winerar.cube.ui.Space
 import io.github.winerar.cube.ui.Txt
 import io.github.winerar.cube.ui.Type
 
+/** Lazy list content types: rows of apps reuse each other's nodes, labels theirs. */
+internal const val ROW = 0
+internal const val LABEL = 1
+
 /** An app's icon: our drawing if we have one, else its mono layer as picked in settings, else a letter. */
 @Composable
 fun AppIcon(app: AppEntry, source: IconSource, size: Dp = IconSize) {

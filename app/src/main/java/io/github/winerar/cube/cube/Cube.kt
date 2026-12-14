@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -55,14 +56,11 @@ import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.sin
 
-/** The band along each side of a face that names and turns to the next face (the site's --edge on phones). */
-private val Edge = Space.s6
-
 /** The render node's camera unit: Skia's inch of 72 pixels. */
 private const val PX_PER_INCH = 72f
 
-/** What a face does in the scene: shown alone, leaving, or coming in. */
-private enum class Role { Front, Out, In }
+/** What a face does in the scene: alone in front, leaving, coming in, or out of sight. */
+private enum class Role { Front, Out, In, Hidden }
 
 /** A face's list hands itself to the cube with this, so vertical swipes scroll it first. */
 val LocalFaceScroll = staticCompositionLocalOf<(ScrollableState) -> Unit> { {} }
@@ -76,9 +74,11 @@ fun ReportScroll(state: ScrollableState) {
 
 /**
  * The launcher: six faces on a cube that turns by swipes across the screen and by taps on
- * the edge labels. Only the faces in view are composed: the front one at rest, the two in a
- * turn while it plays. `content` draws a face's body; `active` is true only for the face at
- * rest in front, which is the one that may take focus and open the keyboard.
+ * the edge labels. All six stay composed and measured, so a turn never builds a face on its
+ * first frame; only the faces in view are placed, so only they are drawn and touched.
+ * During a turn the layers move in the draw phase alone: no recomposition, no layout.
+ * `content` draws a face's body; `active` is true only for the face at rest in front, the
+ * one that may take focus and open the keyboard.
  */
 @Composable
 fun Cube(
@@ -89,6 +89,8 @@ fun Cube(
 ) {
 	val palette = LocalPalette.current
 	val scope = rememberCoroutineScope()
+	val onTurn: (Dir) -> Unit = remember(state) { { dir -> scope.launch { state.turnTo(dir) } } }
+	val onHome: () -> Unit = remember(state) { { scope.launch { state.goTo(FaceId.Home) } } }
 	Box(
 		modifier
 			.fillMaxSize()
@@ -101,23 +103,40 @@ fun Cube(
 			},
 	) {
 		val t = state.turn
-		val shown = if (t == null) listOf(state.pos to Role.Front) else listOf(t.from to Role.Out, t.to to Role.In)
-		for ((held, role) in shown) {
-			key(held.face) {
-				val layer = if (t == null) Modifier else Modifier.graphicsLayer { place(t.dir, role, state.progress) }
-				CompositionLocalProvider(LocalFaceScroll provides { state.scrolls[held.face] = it }) {
-					Face(
-						held = held,
-						live = role == Role.Front,
-						modifier = layer,
-						onTurn = { dir -> scope.launch { state.turnTo(dir) } },
-						onHome = { scope.launch { state.goTo(FaceId.Home) } },
-						onInvert = onInvert,
-					) { content(held.face, role == Role.Front) }
+		val pos = state.pos
+		// how each neighbour will be held once turned to, so its edges are right before it shows
+		val near = remember(pos) { Dir.entries.associate { step(pos, it).let { p -> p.face to p } } }
+		for (id in FaceId.entries) {
+			key(id) {
+				val role = when {
+					t == null -> if (id == pos.face) Role.Front else Role.Hidden
+					id == t.from.face -> Role.Out
+					id == t.to.face -> Role.In
+					else -> Role.Hidden
+				}
+				val held = when (role) {
+					Role.Front, Role.Out -> pos
+					else -> near[id] ?: at(id)
+				}
+				val layer = when (role) {
+					Role.Front -> Modifier
+					Role.Hidden -> Modifier.unplaced()
+					else -> Modifier.graphicsLayer { place(t!!.dir, role, state.progress) }
+				}
+				CompositionLocalProvider(LocalFaceScroll provides { state.scrolls[id] = it }) {
+					FaceFrame(held, live = role == Role.Front, layer, onTurn, onHome, onInvert) {
+						content(id, role == Role.Front)
+					}
 				}
 			}
 		}
 	}
+}
+
+/** Measured (so a lazy list composes its rows ahead) but never placed, so never drawn or touched. */
+private fun Modifier.unplaced() = layout { measurable, constraints ->
+	measurable.measure(constraints)
+	layout(constraints.maxWidth, constraints.maxHeight) {}
 }
 
 /**
@@ -146,157 +165,3 @@ private fun GraphicsLayerScope.place(dir: Dir, role: Role, p: Float) {
 	clip = true
 }
 
-/**
- * Swipes, as on the site: the cube follows the finger, then finishes the turn or springs
- * back. Sideways always turns; up and down turn only once the face's list is at its end.
- * Watched in the Initial pass, so once a swipe is the cube's the face never sees it.
- */
-private fun Modifier.swipes(state: CubeState, scope: CoroutineScope) = pointerInput(state) {
-	awaitEachGesture {
-		val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-		if (state.busy) return@awaitEachGesture
-		val slop = viewConfiguration.touchSlop
-		var sideways = true
-		var claimed = false
-		var turning: Turning? = null
-		var dir: Dir? = null
-		var p = 0f
-		while (true) {
-			val event = awaitPointerEvent(PointerEventPass.Initial)
-			val change = event.changes.firstOrNull { it.id == down.id } ?: break
-			if (!change.pressed) {
-				val t = turning
-				if (claimed) change.consume()
-				if (t != null) {
-					val speed = p / max(1L, change.uptimeMillis - down.uptimeMillis)
-					val arrive = p > Swipe.arriveAt || (p > Swipe.flickAt && speed > Swipe.flickSpeed)
-					scope.launch { state.play(t, p, if (arrive) 1f else 0f, Swipe.release) }
-				} else if (claimed) {
-					state.busy = false
-				}
-				break
-			}
-			val dx = change.position.x - down.position.x
-			val dy = change.position.y - down.position.y
-			if (!claimed) {
-				if (hypot(dx, dy) < slop) continue
-				sideways = abs(dx) > abs(dy) * Swipe.sideways
-				if (!sideways) {
-					val list = state.scrolls[state.pos.face]
-					val canScroll = list != null && if (dy > 0) list.canScrollBackward else list.canScrollForward
-					if (canScroll) return@awaitEachGesture
-				}
-				claimed = true
-				state.busy = true
-			}
-			change.consume()
-			val d = if (sideways) dx else dy
-			val next = if (sideways) {
-				if (dx < 0) Dir.Right else Dir.Left
-			} else {
-				if (dy < 0) Dir.Down else Dir.Up
-			}
-			if (next != dir) {
-				dir = next
-				turning = state.begin(next)
-			}
-			p = (abs(d) / if (sideways) size.width else size.height).coerceIn(0f, Swipe.maxShare)
-			state.progress = p
-			state.away = p
-		}
-	}
-}
-
-/** One face: its frame, four edge labels that turn the cube, two corner captions, and the body. */
-@Composable
-private fun Face(
-	held: Pos,
-	live: Boolean,
-	modifier: Modifier,
-	onTurn: (Dir) -> Unit,
-	onHome: () -> Unit,
-	onInvert: () -> Unit,
-	body: @Composable () -> Unit,
-) {
-	val palette = LocalPalette.current
-	Box(
-		modifier
-			.fillMaxSize()
-			.background(palette.bg)
-			.then(if (live) Modifier else Modifier.clearAndSetSemantics {}),
-	) {
-		Box(
-			Modifier
-				.fillMaxSize()
-				.windowInsetsPadding(WindowInsets.systemBars.union(WindowInsets.displayCutout))
-				.border(Lw, palette.brush, RectangleShape),
-		) {
-			Box(Modifier.fillMaxSize().padding(Edge).clipToBounds()) { body() }
-			for (d in Dir.entries) EdgeLabel(d, neighbour(held, d), onTurn)
-			// corners, level with the top and bottom bands, as on the site's phones
-			Corner(Alignment.TopStart, stringResource(R.string.app_name), onHome)
-			Corner(Alignment.BottomStart, stringResource(R.string.invert), onInvert)
-		}
-	}
-}
-
-@Composable
-private fun androidx.compose.foundation.layout.BoxScope.Corner(at: Alignment, text: String, onClick: () -> Unit) {
-	Box(
-		Modifier.align(at).height(Edge).clickable(onClick = onClick).padding(horizontal = Space.s4),
-		contentAlignment = Alignment.Center,
-	) { Txt(text, size = Type.stepM1, tracked = true) }
-}
-
-/** A strip along one side that names the face beyond it and turns the cube there. */
-@Composable
-private fun androidx.compose.foundation.layout.BoxScope.EdgeLabel(dir: Dir, to: FaceId, onTurn: (Dir) -> Unit) {
-	val name = faceName(to)
-	val describe = stringResource(R.string.edge_turn, name)
-	val strip = when (dir) {
-		Dir.Up -> Modifier.align(Alignment.TopCenter).padding(horizontal = Edge * 3).fillMaxWidth().height(Edge)
-		Dir.Down -> Modifier.align(Alignment.BottomCenter).padding(horizontal = Edge * 3).fillMaxWidth().height(Edge)
-		Dir.Left -> Modifier.align(Alignment.CenterStart).padding(vertical = Edge).fillMaxHeight().width(Edge)
-		Dir.Right -> Modifier.align(Alignment.CenterEnd).padding(vertical = Edge).fillMaxHeight().width(Edge)
-	}
-	Box(
-		strip.clickable { onTurn(dir) }.clearAndSetSemantics { contentDescription = describe },
-		contentAlignment = Alignment.Center,
-	) {
-		when (dir) {
-			Dir.Up -> Txt("↑ $name", size = Type.stepM1, tracked = true)
-			Dir.Down -> Txt("↓ $name", size = Type.stepM1, tracked = true)
-			Dir.Left -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
-				Txt("←", size = Type.stepM1)
-				Txt(name, Modifier.vertical(clockwise = false), size = Type.stepM1, tracked = true)
-			}
-			Dir.Right -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
-				Txt("→", size = Type.stepM1)
-				Txt(name, Modifier.vertical(clockwise = true), size = Type.stepM1, tracked = true)
-			}
-		}
-	}
-}
-
-/** Sets a line of text on its side, taking the space it needs turned. */
-private fun Modifier.vertical(clockwise: Boolean) = layout { measurable, constraints ->
-	val p = measurable.measure(Constraints(maxWidth = constraints.maxHeight, maxHeight = constraints.maxWidth))
-	layout(p.height, p.width) {
-		p.placeWithLayer((p.height - p.width) / 2, (p.width - p.height) / 2) {
-			rotationZ = if (clockwise) 90f else -90f
-		}
-	}
-}
-
-/** A face's name as the edges and titles show it. */
-@Composable
-fun faceName(face: FaceId): String = stringResource(
-	when (face) {
-		FaceId.Home -> R.string.face_home
-		FaceId.Apps -> R.string.face_apps
-		FaceId.Notes -> R.string.face_notes
-		FaceId.Today -> R.string.face_today
-		FaceId.Search -> R.string.face_search
-		FaceId.Settings -> R.string.face_settings
-	},
-)

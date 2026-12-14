@@ -1,10 +1,10 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
-	id("com.android.application")
-	id("org.jetbrains.kotlin.android")
-	id("org.jetbrains.kotlin.plugin.compose")
-	id("io.github.takahirom.roborazzi")
+	alias(libs.plugins.android.application)
+	alias(libs.plugins.kotlin.android)
+	alias(libs.plugins.kotlin.compose)
+	alias(libs.plugins.roborazzi)
 }
 
 // Release signing comes from the environment (CI secrets, or scripts/build.sh with a
@@ -40,6 +40,8 @@ android {
 			isShrinkResources = true
 			proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
 			signingConfig = signingConfigs.getByName(if (keystore != null) "release" else "debug")
+			// one phone, one ABI: the other three copies of the native path library go
+			ndk { abiFilters += "arm64-v8a" }
 		}
 	}
 
@@ -52,8 +54,16 @@ android {
 		buildConfig = true
 	}
 	lint {
-		// The newer Compose BOM, activity and core need AGP 9 and SDK 37; move all together.
-		disable += "GradleDependency"
+		// The newer Compose BOM, activity and core need AGP 9 and SDK 37; see libs.versions.toml.
+		disable += listOf("GradleDependency", "AndroidGradlePluginVersion")
+		// built for one arm64 phone, never for ChromeOS
+		disable += "ChromeOsAbiSupport"
+		warningsAsErrors = true
+		abortOnError = true
+	}
+	packaging {
+		// Kotlin's metadata for reflection, which nothing here uses
+		resources.excludes += listOf("kotlin/**", "META-INF/*.version", "DebugProbesKt.bin")
 	}
 
 	testOptions {
@@ -66,7 +76,10 @@ android {
 }
 
 kotlin {
-	compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
+	compilerOptions {
+		jvmTarget.set(JvmTarget.JVM_17)
+		allWarningsAsErrors.set(true)
+	}
 }
 
 composeCompiler {
@@ -75,16 +88,20 @@ composeCompiler {
 }
 
 dependencies {
-	implementation(platform("androidx.compose:compose-bom:2025.12.01"))
-	implementation("androidx.compose.ui:ui")
-	implementation("androidx.compose.foundation:foundation")
-	implementation("androidx.activity:activity-compose:1.12.1")
-	implementation("androidx.core:core-ktx:1.17.0")
+	implementation(platform(libs.compose.bom))
+	implementation(libs.compose.ui)
+	implementation(libs.compose.foundation)
+	implementation(libs.activity.compose)
+	implementation(libs.core.ktx)
+	// Installs the baseline profiles (Compose's and ours) on a sideloaded APK, where no
+	// store does it: Compose then starts compiled instead of interpreted. A few KB.
+	implementation(libs.profileinstaller)
 
-	testImplementation("junit:junit:4.13.2")
-	testImplementation("org.robolectric:robolectric:4.18.1")
-	testImplementation("io.github.takahirom.roborazzi:roborazzi:1.82.0")
-	testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.82.0")
-	testImplementation("androidx.compose.ui:ui-test-junit4")
-	debugImplementation("androidx.compose.ui:ui-test-manifest")
+	testImplementation(libs.junit)
+	testImplementation(libs.robolectric)
+	testImplementation(libs.roborazzi)
+	testImplementation(libs.roborazzi.compose)
+	testImplementation(platform(libs.compose.bom))
+	testImplementation(libs.compose.ui.test.junit4)
+	debugImplementation(libs.compose.ui.test.manifest)
 }

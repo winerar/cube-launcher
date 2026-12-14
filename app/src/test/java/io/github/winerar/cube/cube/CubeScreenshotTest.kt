@@ -7,10 +7,10 @@ import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import io.github.winerar.cube.data.IconSource
-import io.github.winerar.cube.data.key
+
 import io.github.winerar.cube.fakeApps
 import io.github.winerar.cube.faces.AppsFace
-import io.github.winerar.cube.faces.Battery
+import io.github.winerar.cube.system.Battery
 import io.github.winerar.cube.faces.HomeContent
 import io.github.winerar.cube.faces.SearchFace
 import io.github.winerar.cube.faces.SettingsFace
@@ -78,6 +78,10 @@ class CubeScreenshotTest {
 	@Test fun notes() = shot("cube-notes", FaceId.Notes)
 	@Test fun homeMono() = shot("cube-home-mono", FaceId.Home, lines = Lines.Mono)
 	@Test fun homeInverted() = shot("cube-home-inverted", FaceId.Home, inverted = true)
+	@Test
+	@Config(qualifiers = "es-w393dp-h873dp-xxhdpi")
+	fun settingsSpanish() = shot("cube-settings-es", FaceId.Settings)
+
 	@Test fun turnRight() = shot("cube-turn-right", FaceId.Home, turn = Dir.Right to 0.35f)
 	@Test fun turnUp() = shot("cube-turn-up", FaceId.Home, turn = Dir.Up to 0.35f)
 }

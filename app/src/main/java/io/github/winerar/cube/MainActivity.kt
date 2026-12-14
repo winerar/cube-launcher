@@ -10,7 +10,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.Lifecycle
-import io.github.winerar.cube.data.Prefs
 
 /** The home screen. */
 class MainActivity : ComponentActivity() {
@@ -24,8 +23,8 @@ class MainActivity : ComponentActivity() {
 			navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
 		)
 		super.onCreate(savedInstanceState)
-		val prefs = Prefs(this)
-		setContent { Launcher(prefs, home.value, resumes.intValue) }
+		val app = application as CubeApp
+		setContent { Launcher(app.prefs, app.apps, app.actions, home.value, resumes.intValue) }
 	}
 
 	/** Home pressed: turn to the home face if the launcher is in view, else just be there. */
@@ -39,6 +38,8 @@ class MainActivity : ComponentActivity() {
 
 	override fun onResume() {
 		super.onResume()
+		// labels follow the language; reread only if it changed while we were away
+		(application as CubeApp).apps.load(resources.configuration.locales[0])
 		resumes.intValue++
 	}
 }

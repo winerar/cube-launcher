@@ -20,20 +20,12 @@ import io.github.winerar.cube.cube.FaceId
 import io.github.winerar.cube.cube.ReportScroll
 import io.github.winerar.cube.cube.faceName
 import io.github.winerar.cube.data.IconSource
-import io.github.winerar.cube.data.key
+import io.github.winerar.cube.data.byInitial
 import io.github.winerar.cube.icons.AppEntry
 import io.github.winerar.cube.ui.FrameButton
 import io.github.winerar.cube.ui.Space
 import io.github.winerar.cube.ui.Txt
 import io.github.winerar.cube.ui.Type
-import java.text.Normalizer
-import java.util.Locale
-
-/** The first letter an app is filed under: accents dropped, digits and symbols under "#". */
-internal fun initialOf(label: String): String {
-	val c = Normalizer.normalize(label.take(1), Normalizer.Form.NFD).firstOrNull()?.lowercaseChar() ?: '#'
-	return if (c in 'a'..'z') c.toString() else "#"
-}
 
 /**
  * Apps, a to z, under their initials. A long press opens the app's actions below it:
@@ -52,7 +44,7 @@ fun AppsFace(
 	var open by remember { mutableStateOf(initialOpen) }
 	val list = rememberLazyListState()
 	ReportScroll(list)
-	val groups = remember(apps) { apps.orEmpty().groupBy { initialOf(it.label) }.toSortedMap(compareBy { if (it == "#") "{" else it }) }
+	val groups = remember(apps) { byInitial(apps.orEmpty()) }
 	LazyColumn(
 		Modifier.fillMaxSize(),
 		state = list,
@@ -61,10 +53,10 @@ fun AppsFace(
 		item { FaceTitle(faceName(FaceId.Apps)) }
 		if (apps == null) item { Txt(stringResource(R.string.icons_loading)) }
 		groups.forEach { (initial, inGroup) ->
-			item(key = "#$initial") {
+			item(key = "#$initial", contentType = LABEL) {
 				Txt(initial, Modifier.padding(top = Space.s4, bottom = Space.s1), size = Type.stepM1, tracked = true)
 			}
-			items(inGroup, key = { it.key }) { app ->
+			items(inGroup, key = { it.key }, contentType = { ROW }) { app ->
 				AppRow(app, source, onOpen = { onOpen(app) }, onLongPress = { open = if (open == app.key) null else app.key })
 				if (open == app.key) {
 					Row(Modifier.padding(start = Space.s7, bottom = Space.s2), horizontalArrangement = Arrangement.spacedBy(Space.s2)) {
