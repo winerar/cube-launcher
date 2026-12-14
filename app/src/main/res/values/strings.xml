@@ -4,7 +4,7 @@
 	<string name="app_name" translatable="false">cube</string>
 
 	<string name="wallpaper_name">cube</string>
-	<string name="wallpaper_description">a cube in lines, drifting in space, near and far. swipe between home screens to turn it; tap an empty spot for a quarter turn.</string>
+	<string name="wallpaper_description">a cube in lines, turning in space, near and far, bouncing off the glass. swipe between home screens to turn it; tap an empty spot for a quarter turn. each motion is a setting.</string>
 
 	<string name="preview_description">the cube as the wallpaper shows it. tap for a quarter turn.</string>
 	<string name="hint">swipe between home screens to turn the cube; tap an empty spot, or the cube here, for a quarter turn.</string>
@@ -17,9 +17,20 @@
 	<string name="page_black">black</string>
 	<string name="page_white">white</string>
 
+	<string name="look_title">look</string>
+	<string name="cube_title">cube</string>
+	<string name="cube_solid">solid</string>
+	<string name="cube_glass">glass</string>
 	<string name="motion_title">motion</string>
-	<string name="motion_drift">drifting</string>
-	<string name="motion_still">still</string>
+	<string name="turning_title">turning</string>
+	<string name="depth_title">depth</string>
+	<string name="depth_still">still</string>
+	<string name="depth_float">float</string>
+	<string name="depth_bounce">bounce</string>
+	<string name="pages_title">pages turn it</string>
+	<string name="taps_title">taps turn it</string>
+	<string name="on">on</string>
+	<string name="off">off</string>
 
 	<string name="set_live">set as wallpaper →</string>
 	<string name="lock_note">if hyperos gives the lock screen no live wallpaper, put the still cube there.</string>

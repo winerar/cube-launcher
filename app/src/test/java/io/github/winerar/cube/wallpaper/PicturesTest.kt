@@ -7,8 +7,11 @@ import android.graphics.Color
 import android.view.View
 import io.github.winerar.cube.Prefs
 import io.github.winerar.cube.art.CubeArt
+import io.github.winerar.cube.art.Depth
 import io.github.winerar.cube.art.Lines
+import io.github.winerar.cube.art.BOUNCE_MS
 import io.github.winerar.cube.art.driftAt
+import io.github.winerar.cube.art.sinceHit
 import io.github.winerar.cube.settings.SettingsActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -57,7 +60,7 @@ class PicturesTest {
 	fun stillAndDrifting() {
 		listOf(Triple("still-prism", Lines.Prism, false), Triple("still-ink", Lines.Mono, false), Triple("still-white", Lines.Prism, true))
 			.forEach { (name, lines, inverted) -> save(name, drawStill(w, h, CubeArt(lines, inverted, density))) }
-		// eight moments, ten seconds apart: the drift, near and far
+		// eight moments of the drift, 1.4 s apart from one hit to the next: near, far and near
 		val cell = 600
 		val strip = Bitmap.createBitmap(cell * 4, cell * 2 * 2, Bitmap.Config.ARGB_8888)
 		val canvas = Canvas(strip)
@@ -66,10 +69,19 @@ class PicturesTest {
 			canvas.save()
 			canvas.translate((i % 4 * cell).toFloat(), (i / 4 * cell * 2).toFloat())
 			canvas.clipRect(0, 0, cell, cell * 2)
-			art.draw(canvas, cell, cell * 2, driftAt(i * 10_000L))
+			val ms = BOUNCE_MS / 2 + i * BOUNCE_MS / 8
+			art.draw(canvas, cell, cell * 2, driftAt(ms), 0f, sinceHit(ms), sinceHit(ms)?.let { driftAt(ms - it) })
 			canvas.restore()
 		}
 		save("drift", strip)
+		save("still-glass", drawStill(w, h, CubeArt(Lines.Prism, false, density, seeThrough = true)))
+		// the hit, full screen: the moment of touch and 200 ms later, the ring spreading
+		listOf(0L, 200L).forEach { after ->
+			val ms = BOUNCE_MS / 2 + after
+			val shot = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+			art.draw(Canvas(shot), w, h, driftAt(ms), 0f, sinceHit(ms), driftAt(BOUNCE_MS / 2))
+			save("hit-$after", shot)
+		}
 	}
 
 	@Test
@@ -86,8 +98,9 @@ class PicturesTest {
 		val context = RuntimeEnvironment.getApplication()
 		listOf("settings" to false, "settings-white" to true).forEach { (name, inverted) ->
 			Prefs(context).inverted = inverted
-			// still: a drifting preview asks for frames forever, and Robolectric's looper would never idle
-			Prefs(context).drifting = false
+			// still: a moving preview asks for frames forever, and Robolectric's looper would never idle
+			Prefs(context).turning = false
+			Prefs(context).depth = Depth.Still
 			val activity = Robolectric.buildActivity(SettingsActivity::class.java).setup().get()
 			val root: View = activity.window.decorView
 			val shot = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
@@ -101,17 +114,18 @@ class PicturesTest {
 		val context = RuntimeEnvironment.getApplication()
 		val prefs = Prefs(context)
 		assertEquals(Lines.Prism, prefs.lines)
-		assertTrue(prefs.drifting)
+		assertTrue(prefs.turning)
+		assertEquals(Depth.Bounce, prefs.depth)
 		var heard = 0
 		val stop = prefs.listen { heard++ }
 		prefs.lines = Lines.Mono
-		prefs.drifting = false
+		prefs.depth = Depth.Float
 		stop()
 		prefs.inverted = true
 		assertEquals(2, heard)
 		val again = Prefs(context)
 		assertEquals(Lines.Mono, again.lines)
-		assertEquals(false, again.drifting)
+		assertEquals(Depth.Float, again.depth)
 		assertEquals(true, again.inverted)
 	}
 }

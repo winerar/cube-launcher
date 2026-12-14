@@ -1,6 +1,7 @@
 package io.github.winerar.cube.art
 
 import android.graphics.Canvas
+import android.graphics.LightingColorFilter
 import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.Paint
@@ -36,11 +37,18 @@ private const val LINE_DP = 1f
 /** The farthest edge keeps this share of the ink, the nearest all of it. */
 private const val FAR_INK = 0.3f
 
+/** Shades of depth: enough steps that no edge visibly jumps between two. */
+private const val SHADES = 32
+
+/** The ring where the cube hits the glass: how long it spreads, in ms, and how wide it gets. */
+const val RING_MS = 700L
+private const val RING_SHARE = 0.2f
+
 /**
  * Draws the cube for one theme. Holds its paint and buffers, so a frame allocates nothing
  * here; make a new one when the theme changes.
  */
-class CubeArt(val lines: Lines, val inverted: Boolean, density: Float) {
+class CubeArt(val lines: Lines, val inverted: Boolean, density: Float, val seeThrough: Boolean = false) {
 	/** The page behind the cube. */
 	val page = if (inverted) Ink.WHITE else Ink.BLACK
 
@@ -65,29 +73,74 @@ class CubeArt(val lines: Lines, val inverted: Boolean, density: Float) {
 		shader = prism
 	}
 
-	/** One frame: the page, then the cube at [pose], spun by [spin], centred in the box. */
-	fun draw(canvas: Canvas, width: Int, height: Int, pose: Pose, spin: Float = 0f) {
+	// Far edges are mixed towards the page, not made see-through: an opaque line drawn over
+	// another at a corner leaves no brighter spot where the two overlap.
+	private val shades = Array(SHADES + 1) { i ->
+		val k = FAR_INK + (1 - FAR_INK) * i / SHADES
+		val mul = grey(k)
+		LightingColorFilter(mul, if (inverted) grey(1 - k) else 0)
+	}
+
+	private val order = IntArray(12)
+	private val point = FloatArray(2)
+
+	/**
+	 * One frame: the page, then the cube at [pose], spun by [spin]. [sinceHit] is how long
+	 * ago it hit the glass at [hitPose]; a ring spreads there for [RING_MS].
+	 */
+	fun draw(canvas: Canvas, width: Int, height: Int, pose: Pose, spin: Float = 0f, sinceHit: Long? = null, hitPose: Pose? = null) {
 		canvas.drawColor(page)
 		val cx = width / 2f
 		val cy = height * CENTRE_SHARE
 		val edge = width * EDGE_SHARE
+		val distance = distanceOf(pose, spin)
 		prism?.let {
 			// the gradient spans the cube as it now appears, near or far
-			val r = edge * 1.6f * DISTANCE / pose.distance
+			val r = edge * 1.6f * DISTANCE / distance
 			gradient.setScale(r, r)
 			gradient.postTranslate(cx, cy)
 			it.setLocalMatrix(gradient)
 		}
-		val n = cubeEdges(pose, spin, cx, cy, edge, edges)
+		if (sinceHit != null && hitPose != null && sinceHit < RING_MS) ring(canvas, width, cx, cy, edge, hitPose, spin, sinceHit)
+		val n = cubeEdges(pose, spin, cx, cy, edge, edges, seeThrough)
+		// far to near, so the near edges lie on top where they meet or cross
+		for (i in 0 until n) order[i] = i
+		for (i in 1 until n) {
+			val k = order[i]
+			var j = i - 1
+			while (j >= 0 && edges[order[j] * EDGE_FLOATS + 4] > edges[k * EDGE_FLOATS + 4]) {
+				order[j + 1] = order[j]
+				j--
+			}
+			order[j + 1] = k
+		}
 		for (i in 0 until n) {
-			val o = i * EDGE_FLOATS
+			val o = order[i] * EDGE_FLOATS
 			val depth = edges[o + 4]
 			// nearer is thicker and stronger, as perspective and air make it
-			paint.strokeWidth = line * DISTANCE / (pose.distance - depth)
-			paint.alpha = (255 * inkAt(depth)).toInt()
+			paint.strokeWidth = line * DISTANCE / (distance - depth)
+			paint.colorFilter = shades[((inkAt(depth) - FAR_INK) / (1 - FAR_INK) * SHADES).toInt().coerceIn(0, SHADES)]
 			canvas.drawLine(edges[o], edges[o + 1], edges[o + 2], edges[o + 3], paint)
 		}
+		paint.colorFilter = null
 	}
+
+	/** A thin circle spreading from where the corner touched the glass, fading as it goes. */
+	private fun ring(canvas: Canvas, width: Int, cx: Float, cy: Float, edge: Float, hitPose: Pose, spin: Float, since: Long) {
+		val t = since.toFloat() / RING_MS
+		val spread = 1 - (1 - t) * (1 - t)
+		nearestCorner(hitPose, spin, cx, cy, edge, point)
+		paint.strokeWidth = line
+		paint.colorFilter = null
+		paint.alpha = (255 * (1 - t)).toInt()
+		canvas.drawCircle(point[0], point[1], width * RING_SHARE * spread, paint)
+		paint.alpha = 255
+	}
+}
+
+private fun grey(k: Float): Int {
+	val v = (255 * k).toInt().coerceIn(0, 255)
+	return 0xFF000000.toInt() or (v shl 16) or (v shl 8) or v
 }
 
 /** The share of ink an edge at [depth] keeps: [FAR_INK] at the back, all of it in front. */

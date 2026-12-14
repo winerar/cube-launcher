@@ -4,11 +4,14 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import io.github.winerar.cube.art.CubeArt
+import io.github.winerar.cube.art.Depth
 import io.github.winerar.cube.art.Lines
+import io.github.winerar.cube.art.Motion
 
 /**
- * The three settings, in SharedPreferences. The wallpaper runs in the same process as the
- * settings screen, so it hears a change at once through [listen].
+ * The settings, in SharedPreferences: how the cube looks and each of its motions. The
+ * wallpaper runs in the same process as the settings screen, so it hears a change at once
+ * through [listen].
  */
 class Prefs(context: Context) {
 	private val sp = context.getSharedPreferences("cube", Context.MODE_PRIVATE)
@@ -21,13 +24,36 @@ class Prefs(context: Context) {
 		get() = sp.getBoolean(INVERTED, false)
 		set(v) = sp.edit { putBoolean(INVERTED, v) }
 
-	/** The cube drifts on its own; off, it moves only with the home screens and taps. */
-	var drifting: Boolean
-		get() = sp.getBoolean(DRIFTING, true)
-		set(v) = sp.edit { putBoolean(DRIFTING, v) }
+	/** Every edge shows, as through glass; off, the cube is solid. */
+	var seeThrough: Boolean
+		get() = sp.getBoolean(SEE_THROUGH, false)
+		set(v) = sp.edit { putBoolean(SEE_THROUGH, v) }
+
+	/** The cube turns on its own. */
+	var turning: Boolean
+		get() = sp.getBoolean(TURNING, true)
+		set(v) = sp.edit { putBoolean(TURNING, v) }
+
+	/** How it comes and goes: still, floating, or bouncing off the glass. */
+	var depth: Depth
+		get() = Depth.entries.firstOrNull { it.name == sp.getString(DEPTH, null) } ?: Depth.Bounce
+		set(v) = sp.edit { putString(DEPTH, v.name) }
+
+	/** The home screens' pages turn the cube. */
+	var pages: Boolean
+		get() = sp.getBoolean(PAGES, true)
+		set(v) = sp.edit { putBoolean(PAGES, v) }
+
+	/** A tap on an empty spot turns the cube a quarter. */
+	var taps: Boolean
+		get() = sp.getBoolean(TAPS, true)
+		set(v) = sp.edit { putBoolean(TAPS, v) }
+
+	/** The motions that run on their own. */
+	val motion get() = Motion(turning, depth)
 
 	/** The art for the current theme. */
-	fun art(density: Float) = CubeArt(lines, inverted, density)
+	fun art(density: Float) = CubeArt(lines, inverted, density, seeThrough)
 
 	/**
 	 * Calls [onChange] after every change until the returned function is called. The
@@ -48,6 +74,10 @@ class Prefs(context: Context) {
 	private companion object {
 		const val LINES = "lines"
 		const val INVERTED = "inverted"
-		const val DRIFTING = "drifting"
+		const val SEE_THROUGH = "see_through"
+		const val TURNING = "turning"
+		const val DEPTH = "depth"
+		const val PAGES = "pages"
+		const val TAPS = "taps"
 	}
 }

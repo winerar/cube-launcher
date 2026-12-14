@@ -19,11 +19,13 @@ import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.WindowInsets
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import io.github.winerar.cube.BuildConfig
 import io.github.winerar.cube.Prefs
 import io.github.winerar.cube.R
 import io.github.winerar.cube.art.CubeArt
+import io.github.winerar.cube.art.Depth
 import io.github.winerar.cube.art.Lines
 import io.github.winerar.cube.art.PRISM
 import io.github.winerar.cube.art.PRISM_INVERTED
@@ -31,9 +33,13 @@ import io.github.winerar.cube.wallpaper.Wallpapers
 import kotlin.concurrent.thread
 
 /** Space on a 4 dp grid, from the site's tokens. */
+private const val S1 = 4
 private const val S2 = 8
 private const val S4 = 16
 private const val S5 = 24
+
+/** The preview takes this share of the screen's height. */
+private const val PREVIEW_SHARE = 0.42f
 
 /** Tap targets are at least this tall, in dp. */
 private const val TARGET = 48
@@ -56,6 +62,7 @@ class SettingsActivity : Activity() {
 	private var art: CubeArt? = null
 	private var preview: CubePreview? = null
 	private var status: TextView? = null
+	private var scroll: ScrollView? = null
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
@@ -73,45 +80,60 @@ class SettingsActivity : Activity() {
 		val root = LinearLayout(this).apply {
 			orientation = LinearLayout.VERTICAL
 			setBackgroundColor(art.page)
-			setOnApplyWindowInsetsListener { v, insets ->
+		}
+		// a choice rebuilds the screen: keep the place it was scrolled to
+		val keep = scroll?.scrollY ?: 0
+		val scroll = ScrollView(this).apply {
+			setBackgroundColor(art.page)
+			addView(root)
+			setOnApplyWindowInsetsListener { _, insets ->
 				val bars = insets.getInsets(WindowInsets.Type.systemBars())
-				v.setPadding(dp(S5) + bars.left, dp(S4) + bars.top, dp(S5) + bars.right, dp(S4) + bars.bottom)
+				root.setPadding(dp(S5) + bars.left, dp(S4) + bars.top, dp(S5) + bars.right, dp(S4) + bars.bottom)
 				insets
 			}
 		}
 		root.addView(text(getString(R.string.app_name), TITLE, bold))
-		preview = CubePreview(this, art, prefs.drifting).also {
+		preview = CubePreview(this, art, prefs.motion, prefs.taps).also {
 			it.contentDescription = getString(R.string.preview_description)
-			root.addView(it, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
+			val height = (resources.displayMetrics.heightPixels * PREVIEW_SHARE).toInt()
+			root.addView(it, LinearLayout.LayoutParams(MATCH_PARENT, height))
 		}
 		root.addView(text(getString(R.string.hint), SMALL))
-		root.addView(gap())
+
+		root.addView(heading(R.string.look_title))
+		root.addView(choice(R.string.lines_title, listOf(R.string.lines_prism, R.string.lines_mono), prefs.lines.ordinal) { prefs.lines = Lines.entries[it] })
+		root.addView(choice(R.string.page_title, listOf(R.string.page_black, R.string.page_white), if (prefs.inverted) 1 else 0) { prefs.inverted = it == 1 })
+		root.addView(choice(R.string.cube_title, listOf(R.string.cube_solid, R.string.cube_glass), if (prefs.seeThrough) 1 else 0) { prefs.seeThrough = it == 1 })
+
+		root.addView(heading(R.string.motion_title))
+		root.addView(onOff(R.string.turning_title, prefs.turning) { prefs.turning = it })
 		root.addView(
-			choice(
-				R.string.lines_title,
-				listOf(R.string.lines_prism to (prefs.lines == Lines.Prism), R.string.lines_mono to (prefs.lines == Lines.Mono)),
-			) { prefs.lines = if (it == 0) Lines.Prism else Lines.Mono },
+			choice(R.string.depth_title, listOf(R.string.depth_still, R.string.depth_float, R.string.depth_bounce), prefs.depth.ordinal) {
+				prefs.depth = Depth.entries[it]
+			},
 		)
-		root.addView(
-			choice(
-				R.string.page_title,
-				listOf(R.string.page_black to !prefs.inverted, R.string.page_white to prefs.inverted),
-			) { prefs.inverted = it == 1 },
-		)
-		root.addView(
-			choice(
-				R.string.motion_title,
-				listOf(R.string.motion_drift to prefs.drifting, R.string.motion_still to !prefs.drifting),
-			) { prefs.drifting = it == 0 },
-		)
+		root.addView(onOff(R.string.pages_title, prefs.pages) { prefs.pages = it })
+		root.addView(onOff(R.string.taps_title, prefs.taps) { prefs.taps = it })
+
 		root.addView(gap())
 		root.addView(button(getString(R.string.set_live)) { openPreview() })
 		root.addView(text(getString(R.string.lock_note), SMALL))
 		root.addView(button(getString(R.string.set_still)) { setStill() })
 		status = text("", SMALL).also { root.addView(it) }
 		root.addView(text(getString(R.string.version, BuildConfig.VERSION_NAME), SMALL).apply { alpha = 0.6f })
-		setContentView(root)
+		setContentView(scroll)
+		this.scroll = scroll
+		scroll.post { scroll.scrollTo(0, keep) }
 	}
+
+	/** A group's name, dimmer, with room above it. */
+	private fun heading(title: Int) = text(getString(title), SMALL).apply {
+		alpha = 0.6f
+		setPadding(0, dp(S5), 0, dp(S2))
+	}
+
+	private fun onOff(title: Int, on: Boolean, set: (Boolean) -> Unit) =
+		choice(title, listOf(R.string.on, R.string.off), if (on) 0 else 1) { set(it == 0) }
 
 	private fun openPreview() {
 		try {
@@ -130,27 +152,31 @@ class SettingsActivity : Activity() {
 		}
 	}
 
-	/** A setting: its name, then its choices; the chosen one is framed. */
-	private fun choice(title: Int, options: List<Pair<Int, Boolean>>, pick: (Int) -> Unit): View =
+	/** A setting: its name, then its choices; the [chosen] one is framed. */
+	private fun choice(title: Int, options: List<Int>, chosen: Int, pick: (Int) -> Unit): View =
 		LinearLayout(this).apply {
 			orientation = LinearLayout.HORIZONTAL
 			gravity = Gravity.CENTER_VERTICAL
 			minimumHeight = dp(TARGET)
 			addView(text(getString(title), BODY), LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
-			options.forEachIndexed { i, (label, chosen) ->
+			options.forEachIndexed { i, label ->
 				addView(
 					text(getString(label), BODY).apply {
 						gravity = Gravity.CENTER
 						minHeight = dp(TARGET)
 						setPadding(dp(S2), 0, dp(S2), 0)
-						isSelected = chosen
-						if (chosen) background = Frame(art!!, resources.displayMetrics.density) else alpha = 0.6f
+						isSelected = i == chosen
+						if (i == chosen) background = Frame(art!!, resources.displayMetrics.density) else alpha = 0.6f
 						setOnClickListener {
 							pick(i)
 							render()
 						}
 					},
-					LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply { marginStart = dp(S2); topMargin = dp(2); bottomMargin = dp(2) },
+					LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
+						marginStart = dp(S1)
+						topMargin = dp(S1 / 2)
+						bottomMargin = dp(S1 / 2)
+					},
 				)
 			}
 		}

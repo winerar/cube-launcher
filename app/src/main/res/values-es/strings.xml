@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 	<string name="wallpaper_name">cube</string>
-	<string name="wallpaper_description">un cubo de líneas que flota en el espacio, cerca y lejos. desliza entre pantallas de inicio para girarlo; toca un lugar vacío para un cuarto de vuelta.</string>
+	<string name="wallpaper_description">un cubo de líneas que gira en el espacio, cerca y lejos, y rebota en el cristal. desliza entre pantallas de inicio para girarlo; toca un lugar vacío para un cuarto de vuelta. cada movimiento es un ajuste.</string>
 
 	<string name="preview_description">el cubo tal como lo muestra el fondo. toca para un cuarto de vuelta.</string>
 	<string name="hint">desliza entre pantallas de inicio para girar el cubo; toca un lugar vacío, o el cubo aquí, para un cuarto de vuelta.</string>
@@ -14,9 +14,20 @@
 	<string name="page_black">negro</string>
 	<string name="page_white">blanco</string>
 
+	<string name="look_title">aspecto</string>
+	<string name="cube_title">cubo</string>
+	<string name="cube_solid">sólido</string>
+	<string name="cube_glass">cristal</string>
 	<string name="motion_title">movimiento</string>
-	<string name="motion_drift">flotando</string>
-	<string name="motion_still">quieto</string>
+	<string name="turning_title">giro</string>
+	<string name="depth_title">distancia</string>
+	<string name="depth_still">quieto</string>
+	<string name="depth_float">flota</string>
+	<string name="depth_bounce">rebota</string>
+	<string name="pages_title">las páginas lo giran</string>
+	<string name="taps_title">los toques lo giran</string>
+	<string name="on">sí</string>
+	<string name="off">no</string>
 
 	<string name="set_live">poner como fondo →</string>
 	<string name="lock_note">si hyperos no permite un fondo animado en la pantalla de bloqueo, pon allí el cubo quieto.</string>

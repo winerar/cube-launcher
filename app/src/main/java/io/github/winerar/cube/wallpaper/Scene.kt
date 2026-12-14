@@ -3,9 +3,11 @@ package io.github.winerar.cube.wallpaper
 import android.graphics.Canvas
 import android.view.Choreographer
 import io.github.winerar.cube.art.CubeArt
-import io.github.winerar.cube.art.ICON_POSE
+import io.github.winerar.cube.art.Depth
+import io.github.winerar.cube.art.Motion
 import io.github.winerar.cube.art.Pose
 import io.github.winerar.cube.art.driftAt
+import io.github.winerar.cube.art.sinceHit
 
 /** Frames are at most this often, in ns: 60 a second, even on a 120 Hz screen. */
 private const val FRAME_NS = 1_000_000_000L / 60 - 1_000_000L
@@ -17,7 +19,7 @@ private const val FRAME_NS = 1_000_000_000L / 60 - 1_000_000L
  */
 class Scene(
 	private var art: CubeArt,
-	private var drifting: Boolean,
+	private var motion: Motion,
 	private val paint: (draw: (Canvas, Int, Int) -> Unit) -> Unit,
 ) : Choreographer.FrameCallback {
 	private val taps = TapSpin()
@@ -30,18 +32,18 @@ class Scene(
 	/** The scroll's turn and the tap's turn, around the screen's vertical axis. */
 	private fun spin(now: Long) = scroll + taps.at(now)
 
-	private fun pose(now: Long): Pose = if (drifting) driftAt(now) else ICON_POSE
+	private fun pose(now: Long): Pose = driftAt(now, motion)
 
-	private fun moving(now: Long) = drifting || taps.moving(now)
+	private fun moving(now: Long) = motion.turning || motion.depth != Depth.Still || taps.moving(now)
 
 	fun show(visible: Boolean) {
 		shown = visible
 		if (visible) frame() else stop()
 	}
 
-	fun theme(art: CubeArt, drifting: Boolean) {
+	fun theme(art: CubeArt, motion: Motion) {
 		this.art = art
-		this.drifting = drifting
+		this.motion = motion
 		frame()
 	}
 
@@ -60,7 +62,11 @@ class Scene(
 	fun drawNow(now: Long) = paint { canvas, w, h -> render(canvas, w, h, now) }
 
 	/** The frame at [now], on [canvas]. */
-	fun render(canvas: Canvas, width: Int, height: Int, now: Long) = art.draw(canvas, width, height, pose(now), spin(now))
+	fun render(canvas: Canvas, width: Int, height: Int, now: Long) {
+		val since = if (motion.depth == Depth.Bounce) sinceHit(now) else null
+		val hitPose = since?.let { driftAt(now - it, motion) }
+		art.draw(canvas, width, height, pose(now), spin(now), since, hitPose)
+	}
 
 	private fun frame() {
 		dirty = true

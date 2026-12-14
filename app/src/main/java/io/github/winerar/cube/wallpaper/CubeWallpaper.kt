@@ -13,9 +13,10 @@ import io.github.winerar.cube.art.PRISM
 import io.github.winerar.cube.art.PRISM_INVERTED
 
 /**
- * The cube as a live wallpaper, for the home and lock screens. It drifts in space, turns a
- * quarter with each home screen page, and a quarter more with a tap on an empty spot. It
- * draws only while seen, on the GPU canvas, at most 60 frames a second.
+ * The cube as a live wallpaper, for the home and lock screens. It turns and comes and goes
+ * on its own, turns a quarter with each home screen page and with a tap on an empty spot,
+ * each as the settings say. It draws only while seen, on the GPU canvas, at most 60 frames
+ * a second.
  */
 class CubeWallpaper : WallpaperService() {
 	override fun onCreateEngine(): Engine = CubeEngine()
@@ -27,7 +28,7 @@ class CubeWallpaper : WallpaperService() {
 		private var height = 0
 		private var unlisten: () -> Unit = {}
 
-		private val scene = Scene(prefs.art(density), prefs.drifting) { draw ->
+		private val scene = Scene(prefs.art(density), prefs.motion) { draw ->
 			if (width > 0 && height > 0) {
 				val canvas = runCatching { surfaceHolder.lockHardwareCanvas() }.getOrNull()
 				if (canvas != null) {
@@ -43,7 +44,8 @@ class CubeWallpaper : WallpaperService() {
 		override fun onCreate(surfaceHolder: SurfaceHolder) {
 			super.onCreate(surfaceHolder)
 			unlisten = prefs.listen {
-				scene.theme(prefs.art(density), prefs.drifting)
+				scene.theme(prefs.art(density), prefs.motion)
+				if (!prefs.pages) scene.scrollTo(0f)
 				notifyColorsChanged()
 			}
 		}
@@ -74,11 +76,11 @@ class CubeWallpaper : WallpaperService() {
 		}
 
 		override fun onOffsetsChanged(xOffset: Float, yOffset: Float, xStep: Float, yStep: Float, xPixels: Int, yPixels: Int) =
-			scene.scrollTo(scrollSpin(xOffset, xStep))
+			scene.scrollTo(if (prefs.pages) scrollSpin(xOffset, xStep) else 0f)
 
 		override fun onCommand(action: String?, x: Int, y: Int, z: Int, extras: Bundle?, resultRequested: Boolean): Bundle? {
 			// the launcher sends a tap on an empty spot of the home screen
-			if (action == WallpaperManager.COMMAND_TAP) scene.tap(SystemClock.uptimeMillis())
+			if (action == WallpaperManager.COMMAND_TAP && prefs.taps) scene.tap(SystemClock.uptimeMillis())
 			return null
 		}
 
