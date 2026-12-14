@@ -40,6 +40,10 @@ To go back to the HyperOS launcher, pick it in the same setting; it is never rem
 | today | weather from Open-Meteo where the phone is (coarse location, rounded to about a km, last known fix first, never tracked), or for a city picked in settings, Buenos Aires by default; now and three days, cached, fetched only when the face opens and the copy is over 30 minutes old or for another place; the next 7 days of the calendar | internet; coarse location and calendar, each asked on the face |
 | settings | pinned apps, theme, invert, icons, notes folder, language, default home | none |
 
+The lock screen stays HyperOS's (a launcher cannot replace it). Settings can put the cube on
+it: a still picture, or a live wallpaper that turns once a minute and draws only while the
+lock screen is on.
+
 Each permission is asked for only when its face is opened, and the face works (with less)
 without it.
 

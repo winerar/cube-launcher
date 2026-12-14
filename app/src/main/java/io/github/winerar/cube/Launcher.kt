@@ -70,6 +70,7 @@ fun Launcher(app: CubeApp, home: HomePress, resumes: Int) {
 	val controls = remember(app) {
 		MediaControls(app.media::playPause, { app.media.previous() }, { app.media.next() }, app.media::open)
 	}
+	var lockSet by remember { mutableStateOf<Boolean?>(null) }
 	var cities by remember { mutableStateOf(emptyList<Place>()) }
 	val language = LocalConfiguration.current.locales[0].language
 	val notes = remember(prefs.notesFolder) { prefs.notesFolder?.let(app::notesIn) }
@@ -144,6 +145,9 @@ fun Launcher(app: CubeApp, home: HomePress, resumes: Int) {
 						},
 						onWeatherFromCity = { prefs.weatherFromDevice = false },
 						onCitySearch = { q -> scope.launch { cities = app.weather.search(q, language) } },
+						lockSet = lockSet,
+						onLockWallpaper = { scope.launch { lockSet = app.wallpaper.apply(prefs.lines, prefs.inverted) } },
+						onTurningWallpaper = { actions.start(app.wallpaper.turningPicker()) },
 						mediaAccess = mediaAccess,
 						onMediaAccess = { actions.start(app.media.accessSettings()) },
 						onAppInfo = actions::cubeInfo,

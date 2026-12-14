@@ -128,4 +128,15 @@
 	<string name="settings_contacts_on">on</string>
 	<string name="settings_contacts_off">off</string>
 	<string name="search_contacts_allow">search contacts too →</string>
+
+	<string name="settings_lock">lock screen</string>
+	<string name="settings_lock_why">the lock screen belongs to hyperos, but cube can set its wallpaper: the cube in the theme above. the clock style is in hyperos settings, lock screen.</string>
+	<string name="settings_lock_set">still cube →</string>
+	<string name="settings_lock_done">done. lock the phone to see it.</string>
+	<string name="settings_lock_failed">android did not allow it.</string>
+
+	<string name="wallpaper_name">cube, turning</string>
+	<string name="wallpaper_description">the cube in lines, turning once a minute. it moves only while you see it.</string>
+	<string name="settings_lock_turning">turning cube →</string>
+	<string name="settings_lock_turning_note">a live wallpaper: in the preview, set it for the lock screen. it turns once a minute and only while the lock screen is on. if hyperos offers no lock screen choice, use the still one.</string>
 </resources>

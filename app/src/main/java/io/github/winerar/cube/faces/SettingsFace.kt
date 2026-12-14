@@ -76,6 +76,10 @@ class SettingsModel(
 	val contactsInSearch: Boolean = true,
 	val contactsAllowed: Boolean = false,
 	val onContactsInSearch: (Boolean) -> Unit = {},
+	/** Lock screen wallpaper: null before trying, then whether it worked. */
+	val lockSet: Boolean? = null,
+	val onLockWallpaper: () -> Unit = {},
+	val onTurningWallpaper: () -> Unit = {},
 )
 
 /** The launcher's own settings: theme, invert, icons, home role, language. */
@@ -126,6 +130,19 @@ fun SettingsFace(m: SettingsModel) {
 					Txt(stringResource(R.string.settings_music_restricted), size = Type.stepM1, tracked = true)
 					FrameButton(stringResource(R.string.settings_app_info), m.onAppInfo)
 				}
+			}
+		}
+		item {
+			Section(stringResource(R.string.settings_lock), stringResource(R.string.settings_lock_why)) {
+				FrameButton(stringResource(R.string.settings_lock_turning), m.onTurningWallpaper)
+				FrameButton(stringResource(R.string.settings_lock_set), m.onLockWallpaper)
+			}
+			Txt(stringResource(R.string.settings_lock_turning_note), Modifier.padding(top = Space.s2), size = Type.stepM1, tracked = true)
+			m.lockSet?.let {
+				Txt(
+					stringResource(if (it) R.string.settings_lock_done else R.string.settings_lock_failed),
+					Modifier.padding(top = Space.s2), size = Type.stepM1, tracked = true,
+				)
 			}
 		}
 		item {

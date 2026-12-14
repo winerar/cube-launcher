@@ -125,4 +125,15 @@
 	<string name="settings_contacts_on">sí</string>
 	<string name="settings_contacts_off">no</string>
 	<string name="search_contacts_allow">buscar también en contactos →</string>
+
+	<string name="settings_lock">pantalla de bloqueo</string>
+	<string name="settings_lock_why">la pantalla de bloqueo es de hyperos, pero cube puede poner su fondo: el cubo con el tema de arriba. el estilo del reloj está en los ajustes de hyperos, pantalla de bloqueo.</string>
+	<string name="settings_lock_set">cubo fijo →</string>
+	<string name="settings_lock_done">listo. bloquea el teléfono para verlo.</string>
+	<string name="settings_lock_failed">android no lo permitió.</string>
+
+	<string name="wallpaper_name">cube, girando</string>
+	<string name="wallpaper_description">el cubo en líneas, da una vuelta por minuto. solo se mueve mientras lo ves.</string>
+	<string name="settings_lock_turning">cubo que gira →</string>
+	<string name="settings_lock_turning_note">un fondo animado: en la vista previa, ponlo en la pantalla de bloqueo. da una vuelta por minuto y solo mientras la pantalla de bloqueo está encendida. si hyperos no ofrece la pantalla de bloqueo, usa el fijo.</string>
 </resources>

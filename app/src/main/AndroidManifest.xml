@@ -7,6 +7,8 @@
 	<uses-permission android:name="android.permission.READ_CALENDAR" />
 	<!-- the weather where the phone is, to about a kilometre; never precise, never in the background -->
 	<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+	<!-- settings: the cube on the lock screen wallpaper; granted at install -->
+	<uses-permission android:name="android.permission.SET_WALLPAPER" />
 	<!-- search: contacts, once allowed -->
 	<uses-permission android:name="android.permission.READ_CONTACTS" />
 
@@ -57,6 +59,20 @@
 			<meta-data
 				android:name="android.service.notification.default_filter_types"
 				android:value="ongoing" />
+		</service>
+
+		<!-- The turning cube for the lock screen: a live wallpaper that draws only while seen. -->
+		<service
+			android:name=".system.CubeWallpaper"
+			android:exported="true"
+			android:label="@string/wallpaper_name"
+			android:permission="android.permission.BIND_WALLPAPER">
+			<intent-filter>
+				<action android:name="android.service.wallpaper.WallpaperService" />
+			</intent-filter>
+			<meta-data
+				android:name="android.service.wallpaper"
+				android:resource="@xml/wallpaper" />
 		</service>
 	</application>
 </manifest>

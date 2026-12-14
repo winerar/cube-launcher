@@ -10,6 +10,7 @@ import io.github.winerar.cube.data.notes.SafNotesFile
 import io.github.winerar.cube.data.today.WeatherRepository
 import io.github.winerar.cube.system.ContactsSource
 import io.github.winerar.cube.system.LocationSource
+import io.github.winerar.cube.system.LockWallpaper
 import io.github.winerar.cube.system.MediaSource
 import io.github.winerar.cube.system.SystemActions
 import kotlinx.coroutines.CoroutineScope
@@ -32,6 +33,7 @@ class CubeApp : Application() {
 	val location by lazy { LocationSource(this) }
 	val media by lazy { MediaSource(this) }
 	val contacts by lazy { ContactsSource(this) }
+	val wallpaper by lazy { LockWallpaper(this) }
 
 	private var notes: Pair<String, NotesEditor>? = null
 
