@@ -28,8 +28,8 @@ android {
 			if (keystore != null) {
 				storeFile = file(keystore)
 				storePassword = System.getenv("KEYSTORE_PASSWORD")
-				keyAlias = System.getenv("KEY_ALIAS")
-				keyPassword = System.getenv("KEY_PASSWORD")
+				keyAlias = System.getenv("KEY_ALIAS")?.ifBlank { null } ?: "cube"
+				keyPassword = System.getenv("KEY_PASSWORD")?.ifBlank { null } ?: storePassword
 			}
 		}
 	}
