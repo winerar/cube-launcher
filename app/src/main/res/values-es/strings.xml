@@ -1,139 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
-	<string name="probe_title">/prueba</string>
-	<string name="probe_lead">versión de prueba %1$s. antes del launcher real, esta pantalla comprueba cómo se comportan los gestos de hyperos con una pantalla de inicio propia y de dónde deben salir los iconos.</string>
+<resources>
+	<string name="wallpaper_name">cube</string>
+	<string name="wallpaper_description">un cubo de líneas que flota en el espacio, cerca y lejos. desliza entre pantallas de inicio para girarlo; toca un lugar vacío para un cuarto de vuelta.</string>
 
-	<string name="home_title">pantalla de inicio</string>
-	<string name="home_is_default">cube es la pantalla de inicio</string>
-	<string name="home_not_default">cube todavía no es la pantalla de inicio</string>
-	<string name="home_set">elegir como inicio →</string>
-	<string name="home_nav">navegación: %1$s</string>
-	<string name="nav_gestures">gestos</string>
-	<string name="nav_three_buttons">3 botones</string>
-	<string name="nav_two_buttons">2 botones</string>
-	<string name="nav_unknown">desconocida</string>
-	<string name="home_try">prueba y cuenta qué pasa:</string>
-	<string name="step_1">pulsa inicio: vuelves aquí.</string>
-	<string name="step_2">desliza hacia arriba desde abajo: inicio otra vez.</string>
-	<string name="step_3">desliza hacia arriba y mantén: apps recientes. fíjate en la animación.</string>
-	<string name="step_4">desliza desde el borde izquierdo o derecho: atrás. aquí no hace nada.</string>
-	<string name="step_5">abre una app de la lista de abajo y vuelve al inicio con un gesto.</string>
+	<string name="preview_description">el cubo tal como lo muestra el fondo. toca para un cuarto de vuelta.</string>
+	<string name="hint">desliza entre pantallas de inicio para girar el cubo; toca un lugar vacío, o el cubo aquí, para un cuarto de vuelta.</string>
 
-	<string name="theme_title">tema</string>
-	<string name="theme_prism">prisma</string>
-	<string name="theme_mono">blanco y negro</string>
+	<string name="lines_title">líneas</string>
+	<string name="lines_prism">prisma</string>
+	<string name="lines_mono">tinta</string>
 
-	<string name="lines_title">grosor de línea</string>
-	<string name="lines_px">1 px</string>
-	<string name="lines_dp">1 dp</string>
-	<string name="lines_note">¿cuál se parece a la web?</string>
+	<string name="page_title">fondo</string>
+	<string name="page_black">negro</string>
+	<string name="page_white">blanco</string>
 
-	<string name="icons_title">iconos</string>
-	<string name="icons_loading">leyendo apps…</string>
-	<string name="icons_counts" tools:ignore="PluralsCandidate">%1$d apps · %2$d con capa monocromática · %3$d sin ella</string>
-	<string name="icons_note">toca una fila para abrir la app</string>
-	<string name="col_filled">relleno</string>
-	<string name="col_outline">contorno</string>
-	<string name="col_silhouette">forma</string>
-	<string name="col_ours">nuestro</string>
+	<string name="motion_title">movimiento</string>
+	<string name="motion_drift">flotando</string>
+	<string name="motion_still">quieto</string>
 
-	<string name="face_home">home</string>
-	<string name="face_apps">apps</string>
-	<string name="face_search">search</string>
-	<string name="face_notes">notes</string>
-	<string name="face_today">today</string>
-	<string name="face_settings">settings</string>
-	<string name="edge_turn">girar a %1$s</string>
-	<string name="invert">invertir</string>
-	<string name="invert_off">blanco sobre negro</string>
-	<string name="invert_on">negro sobre blanco</string>
+	<string name="set_live">poner como fondo →</string>
+	<string name="lock_note">si hyperos no permite un fondo animado en la pantalla de bloqueo, pon allí el cubo quieto.</string>
+	<string name="set_still">cubo quieto en la pantalla de bloqueo →</string>
+	<string name="still_done">listo. bloquea el teléfono para verlo.</string>
+	<string name="still_failed">android no lo permitió.</string>
 
-	<string name="battery">batería %1$d%%</string>
-	<string name="battery_charging">cargando, %1$d%%</string>
-	<string name="home_pinned">fijadas</string>
-	<string name="home_pinned_empty">mantén pulsada una app en la cara apps para fijarla aquí.</string>
-
-	<string name="apps_pin">fijar en home</string>
-	<string name="apps_unpin">quitar</string>
-	<string name="apps_info">info de la app</string>
-
-	<string name="search_hint">escribe para buscar</string>
-	<string name="search_web">buscar “%1$s” en la web →</string>
-
-	<string name="settings_icons_note">las apps con dibujo propio lo conservan; las demás usan así su capa monocroma, o una letra.</string>
-	<string name="settings_language">idioma</string>
-	<string name="settings_language_note">sigue al teléfono salvo que elijas uno para cube.</string>
-	<string name="settings_language_button">elegir idioma →</string>
-	<string name="settings_about">acerca de</string>
-	<string name="settings_version">versión %1$s</string>
-	<string name="settings_probe">prueba de iconos →</string>
-
-
-	<string name="notes_intro">tus notas viven en %1$s, en una carpeta que elijas. elige una carpeta sincronizada y te siguen a la computadora.</string>
-	<string name="notes_pick">elegir carpeta →</string>
-	<string name="notes_loading">leyendo…</string>
-	<string name="notes_saved">guardado · %1$s</string>
-	<string name="notes_unsaved">escribiendo…</string>
-	<string name="notes_failed">no se puede abrir el archivo. elige la carpeta otra vez.</string>
-	<string name="notes_hint">escribe aquí. markdown es bienvenido.</string>
-	<string name="settings_notes">carpeta de notas</string>
-	<string name="settings_notes_none">todavía no hay carpeta.</string>
-
-	<string name="today_weather">clima · %1$s</string>
-	<string name="today_no_weather">todavía no hay clima. llega con internet.</string>
-	<string name="today_now">%1$d° %2$s</string>
-	<string name="today_wind">viento %1$d km/h</string>
-	<string name="today_updated">a las %1$s</string>
-	<string name="today_range">%1$d–%2$d°</string>
-	<string name="today_rain">%1$d%%</string>
-	<string name="today_today">hoy</string>
-	<string name="today_tomorrow">mañana</string>
-	<string name="today_calendar">calendario · 7 días</string>
-	<string name="today_calendar_why">cube lee tu calendario para mostrar lo que viene. nada sale del teléfono.</string>
-	<string name="today_calendar_allow">mostrar mi calendario →</string>
-	<string name="today_calendar_empty">nada en los próximos 7 días.</string>
-	<string name="today_all_day">todo el día</string>
-	<string name="sky_clear">despejado</string>
-	<string name="sky_cloudy">algunas nubes</string>
-	<string name="sky_overcast">nublado</string>
-	<string name="sky_fog">niebla</string>
-	<string name="sky_drizzle">llovizna</string>
-	<string name="sky_rain">lluvia</string>
-	<string name="sky_snow">nieve</string>
-	<string name="sky_showers">chaparrones</string>
-	<string name="sky_storm">tormenta</string>
-
-	<string name="place_here">aquí</string>
-	<string name="today_use_location">clima donde estoy →</string>
-	<string name="settings_weather">clima para</string>
-	<string name="settings_weather_device">donde estoy</string>
-	<string name="settings_weather_find">buscar una ciudad</string>
-
-	<string name="media_label">sonando · %1$s</string>
-	<string name="media_previous">← ant.</string>
-	<string name="media_next">sig. →</string>
-	<string name="media_play">reproducir</string>
-	<string name="media_pause">pausa</string>
-	<string name="settings_music">música en home</string>
-	<string name="settings_music_why">para mostrar lo que suena y sus botones, android pide acceso a las notificaciones. cube solo lee el reproductor, nunca las notificaciones.</string>
-	<string name="settings_music_on">activado: lo que suene aparece en home.</string>
-	<string name="settings_music_allow">permitir acceso a notificaciones →</string>
-	<string name="settings_music_restricted">si android dice que el ajuste está restringido: abre la info de la app, el menú ⋮, permite los ajustes restringidos y vuelve.</string>
-	<string name="settings_app_info">info de la app →</string>
-	<string name="settings_contacts">contactos en la búsqueda</string>
-	<string name="settings_contacts_why">la búsqueda también encuentra personas. los contactos se leen mientras escribes y nunca salen del teléfono.</string>
-	<string name="settings_contacts_on">sí</string>
-	<string name="settings_contacts_off">no</string>
-	<string name="search_contacts_allow">buscar también en contactos →</string>
-
-	<string name="settings_lock">pantalla de bloqueo</string>
-	<string name="settings_lock_why">la pantalla de bloqueo es de hyperos, pero cube puede poner su fondo: el cubo con el tema de arriba. el estilo del reloj está en los ajustes de hyperos, pantalla de bloqueo.</string>
-	<string name="settings_lock_set">cubo fijo →</string>
-	<string name="settings_lock_done">listo. bloquea el teléfono para verlo.</string>
-	<string name="settings_lock_failed">android no lo permitió.</string>
-
-	<string name="wallpaper_name">cube, girando</string>
-	<string name="wallpaper_description">el cubo en líneas, da una vuelta por minuto. solo se mueve mientras lo ves.</string>
-	<string name="settings_lock_turning">cubo que gira →</string>
-	<string name="settings_lock_turning_note">un fondo animado: en la vista previa, ponlo en la pantalla de bloqueo. da una vuelta por minuto y solo mientras la pantalla de bloqueo está encendida. si hyperos no ofrece la pantalla de bloqueo, usa el fijo.</string>
+	<string name="version">versión %1$s</string>
 </resources>

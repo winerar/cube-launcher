@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The turning cube: what the system's wallpaper picker shows about it. -->
+<!-- What the system's wallpaper picker shows about the cube, and its settings button. -->
 <wallpaper xmlns:android="http://schemas.android.com/apk/res/android"
 	android:description="@string/wallpaper_description"
+	android:settingsActivity="io.github.winerar.cube.settings.SettingsActivity"
 	android:thumbnail="@mipmap/ic_launcher" />

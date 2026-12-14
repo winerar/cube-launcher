@@ -1,69 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-	<!-- every app with a launcher entry, for the apps face and the icon comparison -->
-	<!-- today: the forecast from open-meteo, and the calendar once allowed -->
-	<uses-permission android:name="android.permission.INTERNET" />
-	<uses-permission android:name="android.permission.READ_CALENDAR" />
-	<!-- the weather where the phone is, to about a kilometre; never precise, never in the background -->
-	<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-	<!-- settings: the cube on the lock screen wallpaper; granted at install -->
+	<!-- the still cube on the lock screen; a normal permission, granted at install -->
 	<uses-permission android:name="android.permission.SET_WALLPAPER" />
-	<!-- search: contacts, once allowed -->
-	<uses-permission android:name="android.permission.READ_CONTACTS" />
-
-	<queries>
-		<intent>
-			<action android:name="android.intent.action.MAIN" />
-			<category android:name="android.intent.category.LAUNCHER" />
-		</intent>
-	</queries>
 
 	<application
-		android:name=".CubeApp"
 		android:icon="@mipmap/ic_launcher"
 		android:label="@string/app_name"
 		android:localeConfig="@xml/locales_config"
 		android:supportsRtl="false"
 		android:theme="@style/Theme.Cube">
 
-		<!-- A home screen: one task, never in recents, survives config changes. -->
+		<!-- The settings screen: in the app list, and behind the wallpaper picker's settings button. -->
 		<activity
-			android:name=".MainActivity"
-			android:clearTaskOnLaunch="true"
-			android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|uiMode|density"
-			android:excludeFromRecents="true"
-			android:exported="true"
-			android:launchMode="singleTask"
-			android:stateNotNeeded="true"
-			android:windowSoftInputMode="adjustResize">
+			android:name=".settings.SettingsActivity"
+			android:exported="true">
 			<intent-filter>
 				<action android:name="android.intent.action.MAIN" />
-				<category android:name="android.intent.category.HOME" />
-				<category android:name="android.intent.category.DEFAULT" />
-				<!-- also in the app list, so it can be opened before it is the home screen -->
 				<category android:name="android.intent.category.LAUNCHER" />
 			</intent-filter>
 		</activity>
 
-		<!-- Music on home: notification access is how Android shares the playing session.
-		     Only ongoing notifications are asked for, and none is read. -->
+		<!-- The cube: a live wallpaper that draws only while seen. -->
 		<service
-			android:name=".system.MediaListener"
-			android:exported="true"
-			android:label="@string/app_name"
-			android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
-			<intent-filter>
-				<action android:name="android.service.notification.NotificationListenerService" />
-			</intent-filter>
-			<meta-data
-				android:name="android.service.notification.default_filter_types"
-				android:value="ongoing" />
-		</service>
-
-		<!-- The turning cube for the lock screen: a live wallpaper that draws only while seen. -->
-		<service
-			android:name=".system.CubeWallpaper"
+			android:name=".wallpaper.CubeWallpaper"
+			android:directBootAware="false"
 			android:exported="true"
 			android:label="@string/wallpaper_name"
 			android:permission="android.permission.BIND_WALLPAPER">

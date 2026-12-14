@@ -1,1 +1,1 @@
-# Compose and AndroidX ship their own rules; nothing else is reflected on.
+# Nothing is reflected on; the platform's own rules are enough.

@@ -1,142 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Every string is lowercase, like the site. values-es/strings.xml has the same keys. -->
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
 	<string name="app_name" translatable="false">cube</string>
 
-	<string name="probe_title">/probe</string>
-	<string name="probe_lead">test build %1$s. before the real launcher, this screen checks how hyperos gestures behave with a home screen of our own, and where the icons should come from.</string>
+	<string name="wallpaper_name">cube</string>
+	<string name="wallpaper_description">a cube in lines, drifting in space, near and far. swipe between home screens to turn it; tap an empty spot for a quarter turn.</string>
 
-	<string name="home_title">home screen</string>
-	<string name="home_is_default">cube is the home screen</string>
-	<string name="home_not_default">cube is not the home screen yet</string>
-	<string name="home_set">set as home →</string>
-	<string name="home_nav">navigation: %1$s</string>
-	<string name="nav_gestures">gestures</string>
-	<string name="nav_three_buttons">3 buttons</string>
-	<string name="nav_two_buttons">2 buttons</string>
-	<string name="nav_unknown">unknown</string>
-	<string name="home_try">try, and tell what happens:</string>
-	<string name="step_1">press home: you land here.</string>
-	<string name="step_2">swipe up from the bottom: home again.</string>
-	<string name="step_3">swipe up and hold: recent apps. watch the animation.</string>
-	<string name="step_4">swipe in from the left or right edge: back. here it does nothing.</string>
-	<string name="step_5">open an app from the list below, then go home with a gesture.</string>
+	<string name="preview_description">the cube as the wallpaper shows it. tap for a quarter turn.</string>
+	<string name="hint">swipe between home screens to turn the cube; tap an empty spot, or the cube here, for a quarter turn.</string>
 
-	<string name="theme_title">theme</string>
-	<string name="theme_prism">prism</string>
-	<string name="theme_mono">black and white</string>
+	<string name="lines_title">lines</string>
+	<string name="lines_prism">prism</string>
+	<string name="lines_mono">ink</string>
 
-	<string name="lines_title">line weight</string>
-	<string name="lines_px">1 px</string>
-	<string name="lines_dp">1 dp</string>
-	<string name="lines_note">which one looks like the site?</string>
+	<string name="page_title">page</string>
+	<string name="page_black">black</string>
+	<string name="page_white">white</string>
 
-	<string name="icons_title">icons</string>
-	<string name="icons_loading">reading apps…</string>
-	<string name="icons_counts" tools:ignore="PluralsCandidate">%1$d apps · %2$d with a mono layer · %3$d without</string>
-	<string name="icons_note">tap a row to open the app</string>
-	<string name="col_filled">filled</string>
-	<string name="col_outline">outline</string>
-	<string name="col_silhouette">shape</string>
-	<string name="col_ours">ours</string>
+	<string name="motion_title">motion</string>
+	<string name="motion_drift">drifting</string>
+	<string name="motion_still">still</string>
 
-	<string name="face_home">home</string>
-	<string name="face_apps">apps</string>
-	<string name="face_search">search</string>
-	<string name="face_notes">notes</string>
-	<string name="face_today">today</string>
-	<string name="face_settings">settings</string>
-	<string name="edge_turn">turn to %1$s</string>
-	<string name="invert">invert</string>
-	<string name="invert_off">white on black</string>
-	<string name="invert_on">black on white</string>
+	<string name="set_live">set as wallpaper →</string>
+	<string name="lock_note">if hyperos gives the lock screen no live wallpaper, put the still cube there.</string>
+	<string name="set_still">still cube on the lock screen →</string>
+	<string name="still_done">done. lock the phone to see it.</string>
+	<string name="still_failed">android did not allow it.</string>
 
-	<string name="battery">battery %1$d%%</string>
-	<string name="battery_charging">charging, %1$d%%</string>
-	<string name="home_pinned">pinned</string>
-	<string name="home_pinned_empty">long-press an app on the apps face to pin it here.</string>
-
-	<string name="apps_pin">pin to home</string>
-	<string name="apps_unpin">unpin</string>
-	<string name="apps_info">app info</string>
-
-	<string name="search_hint">type to search</string>
-	<string name="search_web">search the web for “%1$s” →</string>
-
-	<string name="settings_icons_note">apps with a drawing of their own keep it; the rest use their monochrome layer this way, or a letter.</string>
-	<string name="settings_language">language</string>
-	<string name="settings_language_note">follows the phone unless you pick one for cube.</string>
-	<string name="settings_language_button">pick a language →</string>
-	<string name="settings_about">about</string>
-	<string name="settings_version">version %1$s</string>
-	<string name="settings_probe">icon probe →</string>
-
-
-	<string name="notes_intro">your notes live in %1$s, in a folder you pick. pick a synced folder and they follow you to the computer.</string>
-	<string name="notes_pick">pick a folder →</string>
-	<string name="notes_loading">reading…</string>
-	<string name="notes_saved">saved · %1$s</string>
-	<string name="notes_unsaved">writing…</string>
-	<string name="notes_failed">can\'t reach the file. pick the folder again.</string>
-	<string name="notes_hint">write here. markdown is welcome.</string>
-	<string name="settings_notes">notes folder</string>
-	<string name="settings_notes_none">no folder yet.</string>
-
-	<string name="today_weather">weather · %1$s</string>
-	<string name="today_no_weather">no weather yet. it comes with the internet.</string>
-	<string name="today_now">%1$d° %2$s</string>
-	<string name="today_wind">wind %1$d km/h</string>
-	<string name="today_updated">at %1$s</string>
-	<string name="today_range">%1$d–%2$d°</string>
-	<string name="today_rain">%1$d%%</string>
-	<string name="today_today">today</string>
-	<string name="today_tomorrow">tomorrow</string>
-	<string name="today_calendar">calendar · 7 days</string>
-	<string name="today_calendar_why">cube reads your calendar to show what is coming. nothing leaves the phone.</string>
-	<string name="today_calendar_allow">show my calendar →</string>
-	<string name="today_calendar_empty">nothing in the next 7 days.</string>
-	<string name="today_all_day">all day</string>
-	<string name="sky_clear">clear</string>
-	<string name="sky_cloudy">some clouds</string>
-	<string name="sky_overcast">overcast</string>
-	<string name="sky_fog">fog</string>
-	<string name="sky_drizzle">drizzle</string>
-	<string name="sky_rain">rain</string>
-	<string name="sky_snow">snow</string>
-	<string name="sky_showers">showers</string>
-	<string name="sky_storm">storm</string>
-
-	<string name="place_here">here</string>
-	<string name="today_use_location">weather where i am →</string>
-	<string name="settings_weather">weather for</string>
-	<string name="settings_weather_device">where i am</string>
-	<string name="settings_weather_find">find a city</string>
-
-	<string name="media_label">playing · %1$s</string>
-	<string name="media_previous">← prev</string>
-	<string name="media_next">next →</string>
-	<string name="media_play">play</string>
-	<string name="media_pause">pause</string>
-	<string name="settings_music">music on home</string>
-	<string name="settings_music_why">to show what plays and its buttons, android asks for notification access. cube reads only the player, never notifications.</string>
-	<string name="settings_music_on">on: whatever plays shows on home.</string>
-	<string name="settings_music_allow">allow notification access →</string>
-	<string name="settings_music_restricted">if android says the setting is restricted: open app info, the ⋮ menu, allow restricted settings, then come back.</string>
-	<string name="settings_app_info">app info →</string>
-	<string name="settings_contacts">contacts in search</string>
-	<string name="settings_contacts_why">search finds people too. contacts are read while you type and never leave the phone.</string>
-	<string name="settings_contacts_on">on</string>
-	<string name="settings_contacts_off">off</string>
-	<string name="search_contacts_allow">search contacts too →</string>
-
-	<string name="settings_lock">lock screen</string>
-	<string name="settings_lock_why">the lock screen belongs to hyperos, but cube can set its wallpaper: the cube in the theme above. the clock style is in hyperos settings, lock screen.</string>
-	<string name="settings_lock_set">still cube →</string>
-	<string name="settings_lock_done">done. lock the phone to see it.</string>
-	<string name="settings_lock_failed">android did not allow it.</string>
-
-	<string name="wallpaper_name">cube, turning</string>
-	<string name="wallpaper_description">the cube in lines, turning once a minute. it moves only while you see it.</string>
-	<string name="settings_lock_turning">turning cube →</string>
-	<string name="settings_lock_turning_note">a live wallpaper: in the preview, set it for the lock screen. it turns once a minute and only while the lock screen is on. if hyperos offers no lock screen choice, use the still one.</string>
+	<string name="version">version %1$s</string>
 </resources>

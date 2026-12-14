@@ -46,7 +46,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew :app:lintDebug :app:testDebugUnitTest :app:assembleRelease -Proborazzi.test.record=true
+        run: ./gradlew :app:lintDebug :app:testDebugUnitTest :app:assembleRelease
 
       - name: Screenshots and APK
         if: always()
