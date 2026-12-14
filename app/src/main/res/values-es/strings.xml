@@ -18,6 +18,7 @@
 	<string name="cube_title">cubo</string>
 	<string name="cube_solid">sólido</string>
 	<string name="cube_glass">cristal</string>
+	<string name="trail_title">estela</string>
 	<string name="motion_title">movimiento</string>
 	<string name="turning_title">giro</string>
 	<string name="depth_title">distancia</string>

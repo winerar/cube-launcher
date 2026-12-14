@@ -1,10 +1,12 @@
 package io.github.winerar.cube.wallpaper
 
 import android.graphics.Canvas
+import android.os.SystemClock
 import android.view.Choreographer
 import io.github.winerar.cube.art.CubeArt
 import io.github.winerar.cube.art.Depth
 import io.github.winerar.cube.art.Motion
+import io.github.winerar.cube.art.TRAIL_MS
 import io.github.winerar.cube.art.Pose
 import io.github.winerar.cube.art.driftAt
 import io.github.winerar.cube.art.sinceHit
@@ -34,7 +36,14 @@ class Scene(
 
 	private fun pose(now: Long): Pose = driftAt(now, motion)
 
-	private fun moving(now: Long) = motion.turning || motion.depth != Depth.Still || taps.moving(now)
+	private var lastMoved = Long.MIN_VALUE / 2
+
+	// with a trail, frames go on until the trail behind the last move has faded
+	private fun moving(now: Long): Boolean {
+		val moves = motion.turning || motion.depth != Depth.Still || taps.moving(now)
+		if (moves) lastMoved = now
+		return moves || (art.trail && now - lastMoved < TRAIL_MS)
+	}
 
 	fun show(visible: Boolean) {
 		shown = visible
@@ -50,6 +59,7 @@ class Scene(
 	fun scrollTo(spin: Float) {
 		if (spin == scroll) return
 		scroll = spin
+		lastMoved = SystemClock.uptimeMillis()
 		frame()
 	}
 
@@ -65,7 +75,7 @@ class Scene(
 	fun render(canvas: Canvas, width: Int, height: Int, now: Long) {
 		val since = if (motion.depth == Depth.Bounce) sinceHit(now) else null
 		val hitPose = since?.let { driftAt(now - it, motion) }
-		art.draw(canvas, width, height, pose(now), spin(now), since, hitPose)
+		art.draw(canvas, width, height, pose(now), spin(now), since, hitPose, now)
 	}
 
 	private fun frame() {

@@ -29,6 +29,11 @@ class Prefs(context: Context) {
 		get() = sp.getBoolean(SEE_THROUGH, false)
 		set(v) = sp.edit { putBoolean(SEE_THROUGH, v) }
 
+	/** Edges leave a fading trail as they move. */
+	var trail: Boolean
+		get() = sp.getBoolean(TRAIL, false)
+		set(v) = sp.edit { putBoolean(TRAIL, v) }
+
 	/** The cube turns on its own. */
 	var turning: Boolean
 		get() = sp.getBoolean(TURNING, true)
@@ -53,7 +58,7 @@ class Prefs(context: Context) {
 	val motion get() = Motion(turning, depth)
 
 	/** The art for the current theme. */
-	fun art(density: Float) = CubeArt(lines, inverted, density, seeThrough)
+	fun art(density: Float) = CubeArt(lines, inverted, density, seeThrough, trail)
 
 	/**
 	 * Calls [onChange] after every change until the returned function is called. The
@@ -75,6 +80,7 @@ class Prefs(context: Context) {
 		const val LINES = "lines"
 		const val INVERTED = "inverted"
 		const val SEE_THROUGH = "see_through"
+		const val TRAIL = "trail"
 		const val TURNING = "turning"
 		const val DEPTH = "depth"
 		const val PAGES = "pages"

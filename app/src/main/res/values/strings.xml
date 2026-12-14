@@ -21,6 +21,7 @@
 	<string name="cube_title">cube</string>
 	<string name="cube_solid">solid</string>
 	<string name="cube_glass">glass</string>
+	<string name="trail_title">trail</string>
 	<string name="motion_title">motion</string>
 	<string name="turning_title">turning</string>
 	<string name="depth_title">depth</string>

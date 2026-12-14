@@ -74,6 +74,15 @@ class PicturesTest {
 			canvas.restore()
 		}
 		save("drift", strip)
+		// the trail: a second of frames at 60 a second, the last one kept
+		val trailArt = CubeArt(Lines.Prism, false, density, trail = true)
+		val trailShot = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+		val start = BOUNCE_MS / 2 + 3000
+		for (f in 0..60) {
+			val ms = start + f * 16L
+			trailArt.draw(Canvas(trailShot), w, h, driftAt(ms), f * 0.02f, null, null, ms)
+		}
+		save("trail", trailShot)
 		save("still-glass", drawStill(w, h, CubeArt(Lines.Prism, false, density, seeThrough = true)))
 		// the hit, full screen: the moment of touch and 200 ms later, the ring spreading
 		listOf(0L, 200L).forEach { after ->

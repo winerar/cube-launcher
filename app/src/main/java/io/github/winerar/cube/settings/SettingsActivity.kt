@@ -105,6 +105,8 @@ class SettingsActivity : Activity() {
 		root.addView(choice(R.string.page_title, listOf(R.string.page_black, R.string.page_white), if (prefs.inverted) 1 else 0) { prefs.inverted = it == 1 })
 		root.addView(choice(R.string.cube_title, listOf(R.string.cube_solid, R.string.cube_glass), if (prefs.seeThrough) 1 else 0) { prefs.seeThrough = it == 1 })
 
+		root.addView(onOff(R.string.trail_title, prefs.trail) { prefs.trail = it })
+
 		root.addView(heading(R.string.motion_title))
 		root.addView(onOff(R.string.turning_title, prefs.turning) { prefs.turning = it })
 		root.addView(
