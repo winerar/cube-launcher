@@ -51,6 +51,11 @@ android {
 		compose = true
 		buildConfig = true
 	}
+	lint {
+		// The newer Compose BOM, activity and core need AGP 9 and SDK 37; move all together.
+		disable += "GradleDependency"
+	}
+
 	testOptions {
 		// screenshots render on the JVM with Robolectric: no device, no emulator
 		unitTests.isIncludeAndroidResources = true

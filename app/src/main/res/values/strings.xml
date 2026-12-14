@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Every string is lowercase, like the site. values-es/strings.xml has the same keys. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
 	<string name="app_name" translatable="false">cube</string>
 
 	<string name="probe_title">/probe</string>
@@ -33,10 +33,44 @@
 
 	<string name="icons_title">icons</string>
 	<string name="icons_loading">reading apps…</string>
-	<string name="icons_counts">%1$d apps · %2$d with a mono layer · %3$d without</string>
+	<string name="icons_counts" tools:ignore="PluralsCandidate">%1$d apps · %2$d with a mono layer · %3$d without</string>
 	<string name="icons_note">tap a row to open the app</string>
 	<string name="col_filled">filled</string>
 	<string name="col_outline">outline</string>
 	<string name="col_silhouette">shape</string>
 	<string name="col_ours">ours</string>
+
+	<string name="face_home">home</string>
+	<string name="face_apps">apps</string>
+	<string name="face_search">search</string>
+	<string name="face_notes">notes</string>
+	<string name="face_today">today</string>
+	<string name="face_settings">settings</string>
+	<string name="edge_turn">turn to %1$s</string>
+	<string name="invert">invert</string>
+	<string name="invert_off">white on black</string>
+	<string name="invert_on">black on white</string>
+
+	<string name="battery">battery %1$d%%</string>
+	<string name="battery_charging">charging, %1$d%%</string>
+	<string name="home_pinned">pinned</string>
+	<string name="home_pinned_empty">long-press an app on the apps face to pin it here.</string>
+
+	<string name="apps_pin">pin to home</string>
+	<string name="apps_unpin">unpin</string>
+	<string name="apps_info">app info</string>
+
+	<string name="search_hint">type to search</string>
+	<string name="search_web">search the web for “%1$s” →</string>
+
+	<string name="settings_icons_note">apps with a drawing of their own keep it; the rest use their monochrome layer this way, or a letter.</string>
+	<string name="settings_language">language</string>
+	<string name="settings_language_note">follows the phone unless you pick one for cube.</string>
+	<string name="settings_language_button">pick a language →</string>
+	<string name="settings_about">about</string>
+	<string name="settings_version">version %1$s</string>
+	<string name="settings_probe">icon probe →</string>
+
+	<string name="soon_notes">notes in a markdown file, in a folder you pick. next build.</string>
+	<string name="soon_today">calendar and weather for buenos aires. next build.</string>
 </resources>

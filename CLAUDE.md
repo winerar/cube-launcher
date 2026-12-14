@@ -49,6 +49,15 @@ python3 scripts/strings_check.py   # en/es strings only, in a second
 - **Accessibility**: tap targets at least 48 dp (`Space.s7`), icons without text get a
   content description, everything works with TalkBack and with large fonts.
 
+## Map
+
+- `cube/Nav.kt` where faces sit and how turns move between them (pure, unit-tested);
+  `cube/CubeState.kt` the turn state machine; `cube/Cube.kt` drawing, swipes, edges.
+- `faces/*Face.kt` one file per face; `faces/Shared.kt` app icon and row.
+- `data/Prefs.kt` settings as Compose state; `data/Apps.kt` the app list, kept current.
+- `Launcher.kt` wires faces to the system; `probe/` the icon and gesture probe.
+- Screenshots: `CubeScreenshotTest` (every face, a turn caught halfway), `ProbeScreenshotTest`.
+
 ## Code rules
 
 - Kotlin + Jetpack Compose, no Material components (the look is our own), no new dependency

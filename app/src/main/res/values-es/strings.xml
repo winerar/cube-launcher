@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
 	<string name="probe_title">/prueba</string>
 	<string name="probe_lead">versión de prueba %1$s. antes del launcher real, esta pantalla comprueba cómo se comportan los gestos de hyperos con una pantalla de inicio propia y de dónde deben salir los iconos.</string>
 
@@ -30,10 +30,44 @@
 
 	<string name="icons_title">iconos</string>
 	<string name="icons_loading">leyendo apps…</string>
-	<string name="icons_counts">%1$d apps · %2$d con capa monocromática · %3$d sin ella</string>
+	<string name="icons_counts" tools:ignore="PluralsCandidate">%1$d apps · %2$d con capa monocromática · %3$d sin ella</string>
 	<string name="icons_note">toca una fila para abrir la app</string>
 	<string name="col_filled">relleno</string>
 	<string name="col_outline">contorno</string>
 	<string name="col_silhouette">forma</string>
 	<string name="col_ours">nuestro</string>
+
+	<string name="face_home">home</string>
+	<string name="face_apps">apps</string>
+	<string name="face_search">search</string>
+	<string name="face_notes">notes</string>
+	<string name="face_today">today</string>
+	<string name="face_settings">settings</string>
+	<string name="edge_turn">girar a %1$s</string>
+	<string name="invert">invertir</string>
+	<string name="invert_off">blanco sobre negro</string>
+	<string name="invert_on">negro sobre blanco</string>
+
+	<string name="battery">batería %1$d%%</string>
+	<string name="battery_charging">cargando, %1$d%%</string>
+	<string name="home_pinned">fijadas</string>
+	<string name="home_pinned_empty">mantén pulsada una app en la cara apps para fijarla aquí.</string>
+
+	<string name="apps_pin">fijar en home</string>
+	<string name="apps_unpin">quitar</string>
+	<string name="apps_info">info de la app</string>
+
+	<string name="search_hint">escribe para buscar</string>
+	<string name="search_web">buscar “%1$s” en la web →</string>
+
+	<string name="settings_icons_note">las apps con dibujo propio lo conservan; las demás usan así su capa monocroma, o una letra.</string>
+	<string name="settings_language">idioma</string>
+	<string name="settings_language_note">sigue al teléfono salvo que elijas uno para cube.</string>
+	<string name="settings_language_button">elegir idioma →</string>
+	<string name="settings_about">acerca de</string>
+	<string name="settings_version">versión %1$s</string>
+	<string name="settings_probe">prueba de iconos →</string>
+
+	<string name="soon_notes">notas en un archivo markdown, en una carpeta que elijas. en la próxima versión.</string>
+	<string name="soon_today">calendario y clima de buenos aires. en la próxima versión.</string>
 </resources>

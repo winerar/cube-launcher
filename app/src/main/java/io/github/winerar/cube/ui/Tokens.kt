@@ -1,5 +1,7 @@
 package io.github.winerar.cube.ui
 
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -25,8 +27,30 @@ object Ink {
 /** The prism: the site's oklch(0.8 0.19 215 / 285 / 350), converted to sRGB. */
 val PrismColors = listOf(Color(0xFF00D9FF), Color(0xFFB3A8FF), Color(0xFFFF84CF))
 
+/** The prism for the inverted (white) page: the site's oklch(0.6 0.24 …), darker so it reads on white. */
+val PrismColorsInverted = listOf(Color(0xFF009BD8), Color(0xFF7A5AFF), Color(0xFFDE1994))
+
 /** How lines and icons are painted: the theme picked in settings. */
 enum class Lines { Prism, Mono }
+
+/** The inks in use: text, page, and the paint of every line and icon. */
+@Immutable
+class Palette(val fg: Color, val bg: Color, val brush: Brush)
+
+/** The palette for a theme and an invert setting. */
+fun palette(lines: Lines, inverted: Boolean): Palette {
+	val fg = if (inverted) Ink.bg else Ink.fg
+	val bg = if (inverted) Ink.fg else Ink.bg
+	val brush = when {
+		lines == Lines.Mono -> SolidColor(fg)
+		inverted -> Brush.linearGradient(PrismColorsInverted)
+		else -> Brush.linearGradient(PrismColors)
+	}
+	return Palette(fg, bg, brush)
+}
+
+/** The palette every composable draws with; the launcher provides it from settings. */
+val LocalPalette = staticCompositionLocalOf { palette(Lines.Prism, inverted = false) }
 
 /** The paint for every line and icon; diagonal across whatever it fills, like the site's 135deg. */
 fun inkBrush(lines: Lines): Brush =
@@ -75,4 +99,33 @@ object Motion {
 	const val fast = 140
 	const val base = 240
 	const val slow = 480
+}
+
+/** The cube's turn, from the site's motion.ts; shorter, since a home screen is used all day. */
+object Turn {
+	/** One 90° turn, in ms (the site takes 1100). */
+	const val duration = 640
+	/** Each turn of a two-turn move takes this share of a single turn. */
+	const val legShare = 0.6f
+	/** How far the cube backs away mid-turn, as a share of its size. */
+	const val pull = 0.12f
+	/** Camera distance, in screen sizes. */
+	const val perspective = 2f
+}
+
+/** Swipes that turn the cube, from the site's motion.ts. */
+object Swipe {
+	/** Sideways wins over up-and-down when it is this many times longer. */
+	const val sideways = 1.2f
+	/** A finger can drag a turn at most this far; the rest is the release. */
+	const val maxShare = 0.98f
+	/** A turn let go past this share arrives… */
+	const val arriveAt = 0.25f
+	/** …or past this share, if flicked faster than flickSpeed (share per ms). */
+	const val flickAt = 0.05f
+	const val flickSpeed = 0.0015f
+	/** The released rest of a turn plays at this share of the normal duration. */
+	const val release = 0.8f
+	/** A short leg (a swipe springing back) still takes this share of a turn. */
+	const val minShare = 0.35f
 }

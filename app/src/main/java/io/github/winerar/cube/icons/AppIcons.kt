@@ -14,6 +14,7 @@ import android.os.UserHandle
 import android.os.UserManager
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.core.graphics.createBitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Locale
@@ -81,7 +82,7 @@ fun launch(context: Context, app: AppEntry) {
  */
 private fun fitMask(d: Drawable, size: Int, fill: Float = 0.86f): Bitmap? {
 	val big = size * 4
-	val src = Bitmap.createBitmap(big, big, Bitmap.Config.ARGB_8888)
+	val src = createBitmap(big, big)
 	d.setBounds(0, 0, big, big)
 	d.draw(Canvas(src))
 	val px = IntArray(big * big)
@@ -98,7 +99,7 @@ private fun fitMask(d: Drawable, size: Int, fill: Float = 0.86f): Bitmap? {
 	if (x1 < 0) return null
 	val side = max(x1 - x0 + 1, y1 - y0 + 1) / fill
 	val scale = size / side
-	val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+	val out = createBitmap(size, size)
 	Canvas(out).apply {
 		translate(size / 2f, size / 2f)
 		scale(scale, scale)

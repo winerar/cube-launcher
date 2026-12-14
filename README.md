@@ -47,15 +47,23 @@ without it.
 
 - HyperOS full-screen gestures stay: home, back, recents.
 - The cube turns by its own swipes across the screen (not from the edges, which are the
-  system's back) and by tapping the edge labels.
+  system's back) and by tapping the edge labels. Up and down swipes scroll a face's list
+  first and turn the cube once it is at its end, as on the site.
+- Where the faces sit: apps to the right of home, today to the left, notes behind; search
+  above (swipe down on home, like a pull-down search), settings below.
+- Home pressed while the launcher is in view turns back to home; coming back from an app
+  lands on home without a turn. Back turns to home.
 
 ## Plan
 
 1. **Probe** (this build, 0.1): becomes the home screen; a checklist for HyperOS gestures;
    1 px against 1 dp lines; every installed app's icon from four sources side by side
    (monochrome filled, monochrome outline, shape of the coloured icon, ours) in both themes.
-2. The cube: faces, turns, swipes, edge labels, invert.
-3. The faces: home, apps, search, notes, today, settings.
+2. The cube (0.2, done, waiting for the phone): turns, swipes, edge labels, invert; home
+   (clock, date, battery, pinned apps), apps (a–z, long press: pin, app info), search
+   (keyboard at once, accent-blind, enter opens the first app or searches the web),
+   settings (theme, invert, icon source, home role, language, the probe).
+3. The rest of the faces: media controls on home, notes, today, contacts in search.
 4. The icon pack, from the probe's list of apps.
 5. Self-update from Releases (optional).
 

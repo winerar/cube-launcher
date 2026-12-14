@@ -3,6 +3,9 @@ package io.github.winerar.cube.ui
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
@@ -46,7 +49,7 @@ fun Txt(
 		maxLines = if (oneLine) 1 else Int.MAX_VALUE,
 		overflow = if (oneLine) TextOverflow.Ellipsis else TextOverflow.Clip,
 		style = TextStyle(
-			color = Ink.fg,
+			color = LocalPalette.current.fg,
 			fontFamily = Mono,
 			fontSize = size,
 			fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
@@ -83,6 +86,29 @@ fun LineIcon(d: String, brush: Brush, size: Dp = IconSize) {
 		}
 		drawPath(scaled, brush, style = Stroke(width = Lw.toPx(), cap = StrokeCap.Square, join = StrokeJoin.Miter))
 	}
+}
+
+/** A frame one line thick in the ink, with room around its content: a button. */
+@Composable
+fun FrameButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+	Box(
+		modifier
+			.defaultMinSize(minHeight = Space.s7)
+			.border(Lw, LocalPalette.current.brush, RectangleShape)
+			.clickable(onClick = onClick)
+			.padding(horizontal = Space.s4, vertical = Space.s3),
+		contentAlignment = Alignment.CenterStart,
+	) { Txt(text) }
+}
+
+/** One of a set of choices: the picked one is framed. */
+@Composable
+fun Choice(text: String, picked: Boolean, onClick: () -> Unit) {
+	val frame = if (picked) Modifier.border(Lw, LocalPalette.current.brush, RectangleShape) else Modifier
+	Box(
+		frame.defaultMinSize(minHeight = Space.s7).clickable(onClick = onClick).padding(horizontal = Space.s3, vertical = Space.s2),
+		contentAlignment = Alignment.Center,
+	) { Txt(text) }
 }
 
 /** The last resort for an icon: the first letter in a frame. */
