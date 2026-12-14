@@ -36,8 +36,8 @@ To go back to the HyperOS launcher, pick it in the same setting; it is never rem
 | home | clock, date, battery; pinned apps; media controls | notification access (media) |
 | apps | every app, a–z | none |
 | search | the keyboard opens at once; finds apps, contacts and notes | contacts |
-| notes | quick notes in a Markdown file, in a folder you pick, so any cloud sync carries it | none (the system folder picker) |
-| today | calendar events; weather for Buenos Aires from Open-Meteo | calendar, internet |
+| notes | one Markdown file, `notes.md`, in a folder you pick, so any cloud sync carries it; saved as you pause typing and when you leave the face | none (the system folder picker) |
+| today | weather for Buenos Aires from Open-Meteo (now and three days, cached, fetched only when the face opens and the copy is over 30 minutes old); the next 7 days of the calendar | internet; calendar, asked on the face |
 | settings | pinned apps, theme, invert, icons, notes folder, language, default home | none |
 
 Each permission is asked for only when its face is opened, and the face works (with less)
@@ -63,9 +63,10 @@ without it.
    (clock, date, battery, pinned apps), apps (a–z, long press: pin, app info), search
    (keyboard at once, accent-blind, enter opens the first app or searches the web),
    settings (theme, invert, icon source, home role, language, the probe).
-3. The rest of the faces: media controls on home, notes, today, contacts in search.
-4. The icon pack, from the probe's list of apps.
-5. Self-update from Releases (optional).
+3. Notes and today (0.3, done, waiting for the phone).
+4. Media controls on home, contacts in search.
+5. The icon pack, from the probe's list of apps.
+6. Self-update from Releases (optional).
 
 ## Build
 

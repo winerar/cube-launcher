@@ -15,7 +15,17 @@ import io.github.winerar.cube.faces.HomeContent
 import io.github.winerar.cube.faces.SearchFace
 import io.github.winerar.cube.faces.SettingsFace
 import io.github.winerar.cube.faces.SettingsModel
-import io.github.winerar.cube.faces.SoonFace
+import io.github.winerar.cube.data.notes.NotesEditor
+import io.github.winerar.cube.data.today.Event
+import io.github.winerar.cube.data.today.SAMPLE
+import io.github.winerar.cube.data.today.byDay
+import io.github.winerar.cube.data.today.parseForecast
+import io.github.winerar.cube.faces.NotesContent
+import io.github.winerar.cube.faces.TodayContent
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 import io.github.winerar.cube.ui.Lines
 import io.github.winerar.cube.ui.LocalPalette
 import io.github.winerar.cube.ui.palette
@@ -35,8 +45,16 @@ class CubeScreenshotTest {
 
 	private val apps = fakeApps()
 
+	private fun utc(d: Int, h: Int, m: Int = 0) = LocalDateTime.of(2026, 12, d, h, m).toInstant(ZoneOffset.UTC).toEpochMilli()
+	private val agenda = listOf(
+		Event("standup", utc(14, 10), utc(14, 10, 15), false),
+		Event("dentista", utc(15, 16, 30), utc(15, 17, 30), false),
+		Event("cumpleaños de ana", utc(16, 0), utc(17, 0), true),
+		Event("cena con amigos que viven lejos de palermo", utc(16, 21), utc(16, 23), false),
+	)
+
 	@Composable
-	private fun FaceBody(face: FaceId, active: Boolean, lines: Lines, inverted: Boolean, query: String) {
+	private fun FaceBody(face: FaceId, active: Boolean, lines: Lines, inverted: Boolean, query: String, empty: Boolean) {
 		when (face) {
 			FaceId.Home -> HomeContent(
 				"21:47", "monday, 14 december", Battery(82, false),
@@ -45,7 +63,19 @@ class CubeScreenshotTest {
 			FaceId.Apps -> AppsFace(apps, emptyList(), IconSource.Filled, {}, {}, {}, initialOpen = apps[3].key)
 			FaceId.Search -> SearchFace(active = false, apps, IconSource.Filled, {}, {}, initialQuery = query)
 			FaceId.Settings -> SettingsFace(SettingsModel(lines, inverted, IconSource.Filled, isHome = false, version = "0.2.0"))
-			else -> SoonFace(face, "notes in a markdown file, in a folder you pick. next build.")
+			FaceId.Notes -> NotesContent(
+				folder = if (empty) null else "Documents/notes",
+				text = "# lunes\n\n- comprar yerba\n- llamar a mamá\n\n## cube\n\nprobar los gestos en el xiaomi.",
+				status = NotesEditor.Status.Saved, onEdit = {}, onPick = {},
+			)
+			FaceId.Today -> TodayContent(
+				forecast = if (empty) null else parseForecast(SAMPLE),
+				today = LocalDate.of(2026, 12, 14),
+				agenda = if (empty) null else byDay(agenda, ZoneOffset.UTC),
+				times = DateTimeFormatter.ofPattern("HH:mm"),
+				zone = ZoneOffset.UTC,
+				onAllow = {},
+			)
 		}
 	}
 
@@ -56,6 +86,7 @@ class CubeScreenshotTest {
 		inverted: Boolean = false,
 		query: String = "",
 		turn: Pair<Dir, Float>? = null,
+		empty: Boolean = false,
 	) {
 		val state = CubeState(at(face))
 		turn?.let { (dir, p) ->
@@ -65,7 +96,7 @@ class CubeScreenshotTest {
 		}
 		compose.setContent {
 			CompositionLocalProvider(LocalPalette provides palette(lines, inverted)) {
-				Cube(state, onInvert = {}) { f, active -> FaceBody(f, active, lines, inverted, query) }
+				Cube(state, onInvert = {}) { f, active -> FaceBody(f, active, lines, inverted, query, empty) }
 			}
 		}
 		compose.onRoot().captureRoboImage("screenshots/$name.png")
@@ -76,6 +107,9 @@ class CubeScreenshotTest {
 	@Test fun search() = shot("cube-search", FaceId.Search, query = "m")
 	@Test fun settings() = shot("cube-settings", FaceId.Settings)
 	@Test fun notes() = shot("cube-notes", FaceId.Notes)
+	@Test fun notesNoFolder() = shot("cube-notes-empty", FaceId.Notes, empty = true)
+	@Test fun today() = shot("cube-today", FaceId.Today)
+	@Test fun todayNothingYet() = shot("cube-today-empty", FaceId.Today, empty = true)
 	@Test fun homeMono() = shot("cube-home-mono", FaceId.Home, lines = Lines.Mono)
 	@Test fun homeInverted() = shot("cube-home-inverted", FaceId.Home, inverted = true)
 	@Test

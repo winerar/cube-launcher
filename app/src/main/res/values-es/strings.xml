@@ -68,6 +68,38 @@
 	<string name="settings_version">versión %1$s</string>
 	<string name="settings_probe">prueba de iconos →</string>
 
-	<string name="soon_notes">notas en un archivo markdown, en una carpeta que elijas. en la próxima versión.</string>
-	<string name="soon_today">calendario y clima de buenos aires. en la próxima versión.</string>
+
+	<string name="notes_intro">tus notas viven en %1$s, en una carpeta que elijas. elige una carpeta sincronizada y te siguen a la computadora.</string>
+	<string name="notes_pick">elegir carpeta →</string>
+	<string name="notes_loading">leyendo…</string>
+	<string name="notes_saved">guardado · %1$s</string>
+	<string name="notes_unsaved">escribiendo…</string>
+	<string name="notes_failed">no se puede abrir el archivo. elige la carpeta otra vez.</string>
+	<string name="notes_hint">escribe aquí. markdown es bienvenido.</string>
+	<string name="settings_notes">carpeta de notas</string>
+	<string name="settings_notes_none">todavía no hay carpeta.</string>
+
+	<string name="today_weather">clima · buenos aires</string>
+	<string name="today_no_weather">todavía no hay clima. llega con internet.</string>
+	<string name="today_now">%1$d° %2$s</string>
+	<string name="today_wind">viento %1$d km/h</string>
+	<string name="today_updated">a las %1$s</string>
+	<string name="today_range">%1$d–%2$d°</string>
+	<string name="today_rain">%1$d%%</string>
+	<string name="today_today">hoy</string>
+	<string name="today_tomorrow">mañana</string>
+	<string name="today_calendar">calendario · 7 días</string>
+	<string name="today_calendar_why">cube lee tu calendario para mostrar lo que viene. nada sale del teléfono.</string>
+	<string name="today_calendar_allow">mostrar mi calendario →</string>
+	<string name="today_calendar_empty">nada en los próximos 7 días.</string>
+	<string name="today_all_day">todo el día</string>
+	<string name="sky_clear">despejado</string>
+	<string name="sky_cloudy">algunas nubes</string>
+	<string name="sky_overcast">nublado</string>
+	<string name="sky_fog">niebla</string>
+	<string name="sky_drizzle">llovizna</string>
+	<string name="sky_rain">lluvia</string>
+	<string name="sky_snow">nieve</string>
+	<string name="sky_showers">chaparrones</string>
+	<string name="sky_storm">tormenta</string>
 </resources>

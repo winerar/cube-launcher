@@ -2,6 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
 	<!-- every app with a launcher entry, for the apps face and the icon comparison -->
+	<!-- today: the forecast from open-meteo, and the calendar once allowed -->
+	<uses-permission android:name="android.permission.INTERNET" />
+	<uses-permission android:name="android.permission.READ_CALENDAR" />
+
 	<queries>
 		<intent>
 			<action android:name="android.intent.action.MAIN" />

@@ -29,6 +29,13 @@ class Prefs(context: Context) {
 	var icons: IconSource
 		get() = iconsState.value
 		set(v) { iconsState.value = v; sp.edit { putString(ICONS, v.name) } }
+	private val notesFolderState = mutableStateOf(sp.getString(NOTES, null))
+
+	/** The folder the notes file lives in, as a document tree URI the user granted. */
+	var notesFolder: String?
+		get() = notesFolderState.value
+		set(v) { notesFolderState.value = v; sp.edit { putString(NOTES, v) } }
+
 	/** Pinned apps on the home face, as AppEntry.key strings, in order. */
 	val pinned: List<String> get() = pinnedState.value
 
@@ -42,6 +49,7 @@ class Prefs(context: Context) {
 		const val INVERTED = "inverted"
 		const val ICONS = "icons"
 		const val PINNED = "pinned"
+		const val NOTES = "notes_folder"
 
 		inline fun <reified E : Enum<E>> enumOr(name: String?, fallback: E): E =
 			enumValues<E>().firstOrNull { it.name == name } ?: fallback

@@ -17,6 +17,8 @@ CubeApp (process)            prefs · apps repository · system actions; plain c
 | `cube/` | `Nav` (pure model, unit-tested), `CubeState` (turn state machine), `Cube` (scene), `Swipes`, `FaceFrame` | knows nothing about apps or settings |
 | `faces/` | one file per face; `Shared` app row and icon | draws from parameters; the stateful wrapper only reads clocks and the like |
 | `data/` | `Prefs` (SharedPreferences as Compose state), `AppsRepository` (apps and icons, process-wide), `AppSearch` (pure) | no Compose UI |
+| `data/notes/` | `NotesFile` (interface) and `SafNotesFile` (a file in a picked folder), `NotesEditor` (debounced saving, reload when clean) | the editor never loses typing: a reload waits for unsaved text, a write is never cancelled half-way |
+| `data/today/` | `Weather` (Open-Meteo, parsing, sky words), `WeatherRepository` (file cache, fetch on demand), `Agenda` (calendar instances, grouping by day) | no background work: today fetches when it is opened |
 | `icons/` | `AppEntry` (immutable), `Masks` (bitmap work), `LineIcons` (our pack) | runs off the main thread |
 | `system/` | `SystemActions` (every intent, never throws), `Clock` (minute tick, battery) | the only code that starts activities |
 | `ui/` | `Tokens`, `Atoms` | the design system; no logic |
@@ -47,12 +49,16 @@ CubeApp (process)            prefs · apps repository · system actions; plain c
 - Progress is plain state, written by the finger or by `animate`, read only in draw.
 - No offscreen layers per item; one `graphicsLayer` per moving face.
 - Lazy lists use stable keys and content types; `AppEntry` is `@Immutable`, so rows skip.
-- The clock follows the system's minute tick, not a timer.
+- The clock follows the system's minute tick, not a timer. The weather is fetched when
+  today opens and its copy is stale, never in the background.
 - Debug builds run StrictMode: disk or network on the main thread shows in logcat.
 
 ## Checks
 
 - `scripts/check.sh`: strings, lint (warnings are errors), unit tests, screenshot tests,
   release build. Kotlin warnings are errors too.
-- Unit tests: `NavTest`, `AppSearchTest`, `MasksTest`, `PrefsTest`.
+- Unit tests: `NavTest`, `AppSearchTest`, `MasksTest`, `PrefsTest`, `NotesEditorTest`,
+  `WeatherTest` (parsing, cache, bad answers), `AgendaTest` (all-day dates, time zones),
+  `FolderNameTest`. Time-dependent code takes a clock and a dispatcher, so tests run in
+  virtual time.
 - Screenshots: every face, a turn caught a third of the way, invert, Spanish.

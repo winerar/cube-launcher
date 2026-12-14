@@ -36,6 +36,9 @@ class SettingsModel(
 	val onSetHome: () -> Unit = {},
 	val onLanguage: () -> Unit = {},
 	val onProbe: () -> Unit = {},
+	/** The notes folder's name, null if none is picked. */
+	val notesFolder: String? = null,
+	val onNotesFolder: () -> Unit = {},
 )
 
 /** The launcher's own settings: theme, invert, icons, home role, language. */
@@ -72,6 +75,11 @@ fun SettingsFace(m: SettingsModel) {
 		item {
 			Section(stringResource(R.string.home_title), stringResource(if (m.isHome) R.string.home_is_default else R.string.home_not_default)) {
 				if (!m.isHome) FrameButton(stringResource(R.string.home_set), m.onSetHome)
+			}
+		}
+		item {
+			Section(stringResource(R.string.settings_notes), m.notesFolder ?: stringResource(R.string.settings_notes_none)) {
+				FrameButton(stringResource(R.string.notes_pick), m.onNotesFolder)
 			}
 		}
 		item {

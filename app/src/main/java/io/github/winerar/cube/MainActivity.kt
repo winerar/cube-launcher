@@ -24,7 +24,7 @@ class MainActivity : ComponentActivity() {
 		)
 		super.onCreate(savedInstanceState)
 		val app = application as CubeApp
-		setContent { Launcher(app.prefs, app.apps, app.actions, home.value, resumes.intValue) }
+		setContent { Launcher(app, home.value, resumes.intValue) }
 	}
 
 	/** Home pressed: turn to the home face if the launcher is in view, else just be there. */
@@ -34,6 +34,11 @@ class MainActivity : ComponentActivity() {
 			val inView = lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
 			home.value = HomePress(home.value.count + 1, animate = inView)
 		}
+	}
+
+	override fun onStop() {
+		super.onStop()
+		(application as CubeApp).flushNotes()
 	}
 
 	override fun onResume() {

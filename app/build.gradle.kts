@@ -98,6 +98,7 @@ dependencies {
 	implementation(libs.profileinstaller)
 
 	testImplementation(libs.junit)
+	testImplementation(libs.coroutines.test)
 	testImplementation(libs.robolectric)
 	testImplementation(libs.roborazzi)
 	testImplementation(libs.roborazzi.compose)

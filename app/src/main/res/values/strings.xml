@@ -71,6 +71,38 @@
 	<string name="settings_version">version %1$s</string>
 	<string name="settings_probe">icon probe →</string>
 
-	<string name="soon_notes">notes in a markdown file, in a folder you pick. next build.</string>
-	<string name="soon_today">calendar and weather for buenos aires. next build.</string>
+
+	<string name="notes_intro">your notes live in %1$s, in a folder you pick. pick a synced folder and they follow you to the computer.</string>
+	<string name="notes_pick">pick a folder →</string>
+	<string name="notes_loading">reading…</string>
+	<string name="notes_saved">saved · %1$s</string>
+	<string name="notes_unsaved">writing…</string>
+	<string name="notes_failed">can\'t reach the file. pick the folder again.</string>
+	<string name="notes_hint">write here. markdown is welcome.</string>
+	<string name="settings_notes">notes folder</string>
+	<string name="settings_notes_none">no folder yet.</string>
+
+	<string name="today_weather">weather · buenos aires</string>
+	<string name="today_no_weather">no weather yet. it comes with the internet.</string>
+	<string name="today_now">%1$d° %2$s</string>
+	<string name="today_wind">wind %1$d km/h</string>
+	<string name="today_updated">at %1$s</string>
+	<string name="today_range">%1$d–%2$d°</string>
+	<string name="today_rain">%1$d%%</string>
+	<string name="today_today">today</string>
+	<string name="today_tomorrow">tomorrow</string>
+	<string name="today_calendar">calendar · 7 days</string>
+	<string name="today_calendar_why">cube reads your calendar to show what is coming. nothing leaves the phone.</string>
+	<string name="today_calendar_allow">show my calendar →</string>
+	<string name="today_calendar_empty">nothing in the next 7 days.</string>
+	<string name="today_all_day">all day</string>
+	<string name="sky_clear">clear</string>
+	<string name="sky_cloudy">some clouds</string>
+	<string name="sky_overcast">overcast</string>
+	<string name="sky_fog">fog</string>
+	<string name="sky_drizzle">drizzle</string>
+	<string name="sky_rain">rain</string>
+	<string name="sky_snow">snow</string>
+	<string name="sky_showers">showers</string>
+	<string name="sky_storm">storm</string>
 </resources>

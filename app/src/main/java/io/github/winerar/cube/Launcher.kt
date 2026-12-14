@@ -12,22 +12,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import android.content.Intent
 import androidx.core.view.WindowCompat
 import android.app.Activity
 import io.github.winerar.cube.cube.Cube
 import io.github.winerar.cube.cube.CubeState
 import io.github.winerar.cube.cube.FaceId
-import io.github.winerar.cube.data.AppsRepository
-import io.github.winerar.cube.data.Prefs
 import io.github.winerar.cube.faces.AppsFace
 import io.github.winerar.cube.faces.HomeFace
 import io.github.winerar.cube.faces.SearchFace
 import io.github.winerar.cube.faces.SettingsFace
 import io.github.winerar.cube.faces.SettingsModel
-import io.github.winerar.cube.faces.SoonFace
+import io.github.winerar.cube.faces.NotesFace
+import io.github.winerar.cube.faces.TodayFace
+import io.github.winerar.cube.faces.folderName
 import io.github.winerar.cube.probe.ProbeScreen
-import io.github.winerar.cube.system.SystemActions
 import io.github.winerar.cube.ui.LocalPalette
 import io.github.winerar.cube.ui.palette
 import kotlinx.coroutines.launch
@@ -40,8 +42,20 @@ class HomePress(val count: Int, val animate: Boolean)
  * system. The only place that knows all three; faces get plain values and callbacks.
  */
 @Composable
-fun Launcher(prefs: Prefs, repo: AppsRepository, actions: SystemActions, home: HomePress, resumes: Int) {
-	val apps by repo.apps.collectAsState()
+fun Launcher(app: CubeApp, home: HomePress, resumes: Int) {
+	val prefs = app.prefs
+	val actions = app.actions
+	val apps by app.apps.apps.collectAsState()
+	val forecast by app.weather.forecast.collectAsState()
+	val context = LocalContext.current
+	val notes = remember(prefs.notesFolder) { prefs.notesFolder?.let(app::notesIn) }
+	val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+		if (uri != null) {
+			val rw = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+			runCatching { context.contentResolver.takePersistableUriPermission(uri, rw) }
+			prefs.notesFolder = uri.toString()
+		}
+	}
 	val cube = remember { CubeState() }
 	val scope = rememberCoroutineScope()
 	var probe by remember { mutableStateOf(false) }
@@ -85,10 +99,12 @@ fun Launcher(prefs: Prefs, repo: AppsRepository, actions: SystemActions, home: H
 						onSetHome = actions::homeSettings,
 						onLanguage = actions::languageSettings,
 						onProbe = { probe = true },
+						notesFolder = prefs.notesFolder?.let(::folderName),
+						onNotesFolder = { pickFolder.launch(null) },
 					),
 				)
-				FaceId.Notes -> SoonFace(face, stringResource(R.string.soon_notes))
-				FaceId.Today -> SoonFace(face, stringResource(R.string.soon_today))
+				FaceId.Notes -> NotesFace(active, prefs.notesFolder, notes) { pickFolder.launch(null) }
+				FaceId.Today -> TodayFace(active, forecast, onShown = app.weather::refresh)
 			}
 		}
 	}
