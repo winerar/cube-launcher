@@ -23,6 +23,9 @@ import io.github.winerar.cube.data.today.Place
 import io.github.winerar.cube.data.today.byDay
 import io.github.winerar.cube.data.today.parseForecast
 import io.github.winerar.cube.faces.NotesContent
+import io.github.winerar.cube.faces.ContactsInSearch
+import io.github.winerar.cube.data.ContactEntry
+import io.github.winerar.cube.data.media.NowPlaying
 import io.github.winerar.cube.faces.TodayContent
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -61,9 +64,17 @@ class CubeScreenshotTest {
 			FaceId.Home -> HomeContent(
 				"21:47", "monday, 14 december", Battery(82, false),
 				apps.filter { it.label in setOf("telegram", "spotify", "cámara") }, IconSource.Filled, {}, {},
+				media = if (empty) null else NowPlaying("todo cambia", "mercedes sosa", "spotify", playing = true, canPrevious = true, canNext = true),
 			)
 			FaceId.Apps -> AppsFace(apps, emptyList(), IconSource.Filled, {}, {}, {}, initialOpen = apps[3].key)
-			FaceId.Search -> SearchFace(active = false, apps, IconSource.Filled, {}, {}, initialQuery = query)
+			FaceId.Search -> SearchFace(
+				active = false, apps, IconSource.Filled, {}, {},
+				contacts = ContactsInSearch(
+					allowed = true,
+					initial = listOf(ContactEntry(1, "a", "Mamá"), ContactEntry(2, "b", "Martín Gómez")),
+				),
+				initialQuery = query,
+			)
 			FaceId.Settings -> SettingsFace(
 				SettingsModel(
 					lines, inverted, IconSource.Filled, isHome = false, version = "0.2.0",
@@ -114,6 +125,7 @@ class CubeScreenshotTest {
 	@Test fun home() = shot("cube-home", FaceId.Home)
 	@Test fun apps() = shot("cube-apps", FaceId.Apps)
 	@Test fun search() = shot("cube-search", FaceId.Search, query = "m")
+	@Test fun homeQuiet() = shot("cube-home-quiet", FaceId.Home, empty = true)
 	@Test fun settings() = shot("cube-settings", FaceId.Settings)
 
 	@Test

@@ -111,4 +111,21 @@
 	<string name="settings_weather">weather for</string>
 	<string name="settings_weather_device">where i am</string>
 	<string name="settings_weather_find">find a city</string>
+
+	<string name="media_label">playing · %1$s</string>
+	<string name="media_previous">← prev</string>
+	<string name="media_next">next →</string>
+	<string name="media_play">play</string>
+	<string name="media_pause">pause</string>
+	<string name="settings_music">music on home</string>
+	<string name="settings_music_why">to show what plays and its buttons, android asks for notification access. cube reads only the player, never notifications.</string>
+	<string name="settings_music_on">on: whatever plays shows on home.</string>
+	<string name="settings_music_allow">allow notification access →</string>
+	<string name="settings_music_restricted">if android says the setting is restricted: open app info, the ⋮ menu, allow restricted settings, then come back.</string>
+	<string name="settings_app_info">app info →</string>
+	<string name="settings_contacts">contacts in search</string>
+	<string name="settings_contacts_why">search finds people too. contacts are read while you type and never leave the phone.</string>
+	<string name="settings_contacts_on">on</string>
+	<string name="settings_contacts_off">off</string>
+	<string name="search_contacts_allow">search contacts too →</string>
 </resources>

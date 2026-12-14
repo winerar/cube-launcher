@@ -68,6 +68,14 @@ class SettingsModel(
 	val onWeatherFromCity: () -> Unit = {},
 	val onCitySearch: (String) -> Unit = {},
 	val onCityPick: (Place) -> Unit = {},
+	/** Music on home: notification access granted. */
+	val mediaAccess: Boolean = false,
+	val onMediaAccess: () -> Unit = {},
+	val onAppInfo: () -> Unit = {},
+	/** Contacts in search. */
+	val contactsInSearch: Boolean = true,
+	val contactsAllowed: Boolean = false,
+	val onContactsInSearch: (Boolean) -> Unit = {},
 )
 
 /** The launcher's own settings: theme, invert, icons, home role, language. */
@@ -107,6 +115,25 @@ fun SettingsFace(m: SettingsModel) {
 			}
 		}
 		item { WeatherPlaceSection(m) }
+		item {
+			Section(stringResource(R.string.settings_music), stringResource(if (m.mediaAccess) R.string.settings_music_on else R.string.settings_music_why)) {
+				if (!m.mediaAccess) {
+					FrameButton(stringResource(R.string.settings_music_allow), m.onMediaAccess)
+				}
+			}
+			if (!m.mediaAccess) {
+				Column(Modifier.padding(top = Space.s2), verticalArrangement = Arrangement.spacedBy(Space.s2)) {
+					Txt(stringResource(R.string.settings_music_restricted), size = Type.stepM1, tracked = true)
+					FrameButton(stringResource(R.string.settings_app_info), m.onAppInfo)
+				}
+			}
+		}
+		item {
+			Section(stringResource(R.string.settings_contacts), stringResource(R.string.settings_contacts_why)) {
+				Choice(stringResource(R.string.settings_contacts_on), m.contactsInSearch && m.contactsAllowed) { m.onContactsInSearch(true) }
+				Choice(stringResource(R.string.settings_contacts_off), !(m.contactsInSearch && m.contactsAllowed)) { m.onContactsInSearch(false) }
+			}
+		}
 		item {
 			Section(stringResource(R.string.settings_notes), m.notesFolder ?: stringResource(R.string.settings_notes_none)) {
 				FrameButton(stringResource(R.string.notes_pick), m.onNotesFolder)

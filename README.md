@@ -33,9 +33,9 @@ To go back to the HyperOS launcher, pick it in the same setting; it is never rem
 
 | face | content | needs |
 | --- | --- | --- |
-| home | clock, date, battery; pinned apps; media controls | notification access (media) |
+| home | clock, date, battery; what plays, with previous, play or pause, next (tap the title for the player); pinned apps | notification access, for the music only (a sideloaded APK must first allow restricted settings in app info; settings says how) |
 | apps | every app, a–z | none |
-| search | the keyboard opens at once; finds apps, contacts and notes | contacts |
+| search | the keyboard opens at once; apps, then contacts, then the web; enter opens the first | contacts, asked in search |
 | notes | one Markdown file, `notes.md`, in a folder you pick, so any cloud sync carries it; saved as you pause typing and when you leave the face | none (the system folder picker) |
 | today | weather from Open-Meteo where the phone is (coarse location, rounded to about a km, last known fix first, never tracked), or for a city picked in settings, Buenos Aires by default; now and three days, cached, fetched only when the face opens and the copy is over 30 minutes old or for another place; the next 7 days of the calendar | internet; coarse location and calendar, each asked on the face |
 | settings | pinned apps, theme, invert, icons, notes folder, language, default home | none |
@@ -64,7 +64,7 @@ without it.
    (keyboard at once, accent-blind, enter opens the first app or searches the web),
    settings (theme, invert, icon source, home role, language, the probe).
 3. Notes and today (0.3, done, waiting for the phone).
-4. Media controls on home, contacts in search.
+4. Music on home, contacts in search (0.4, done, waiting for the phone).
 5. The icon pack, from the probe's list of apps.
 6. Self-update from Releases (optional).
 

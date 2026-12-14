@@ -29,6 +29,8 @@ import io.github.winerar.cube.faces.SettingsModel
 import io.github.winerar.cube.faces.NotesFace
 import io.github.winerar.cube.faces.TodayFace
 import io.github.winerar.cube.faces.WeatherPlace
+import io.github.winerar.cube.faces.MediaControls
+import io.github.winerar.cube.faces.ContactsInSearch
 import io.github.winerar.cube.data.today.Place
 import androidx.compose.ui.platform.LocalConfiguration
 import android.Manifest
@@ -57,6 +59,16 @@ fun Launcher(app: CubeApp, home: HomePress, resumes: Int) {
 		locationAllowed = granted
 		// a refusal means: use the city, and stop asking
 		prefs.weatherFromDevice = granted
+	}
+	val nowPlaying by app.media.now.collectAsState()
+	val mediaAccess = remember(resumes) { app.media.hasAccess() }
+	var contactsAllowed by remember(resumes) { mutableStateOf(app.contacts.allowed()) }
+	val askContacts = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+		contactsAllowed = granted
+		prefs.contactsInSearch = granted
+	}
+	val controls = remember(app) {
+		MediaControls(app.media::playPause, { app.media.previous() }, { app.media.next() }, app.media::open)
 	}
 	var cities by remember { mutableStateOf(emptyList<Place>()) }
 	val language = LocalConfiguration.current.locales[0].language
@@ -91,13 +103,23 @@ fun Launcher(app: CubeApp, home: HomePress, resumes: Int) {
 	CompositionLocalProvider(LocalPalette provides pal) {
 		Cube(cube, onInvert = { prefs.inverted = !prefs.inverted }) { face, active ->
 			when (face) {
-				FaceId.Home -> HomeFace(pinned, prefs.icons, actions::open) { prefs.togglePin(it.key) }
+				FaceId.Home -> HomeFace(pinned, prefs.icons, nowPlaying, controls, actions::open) { prefs.togglePin(it.key) }
 				FaceId.Apps -> AppsFace(
 					apps, prefs.pinned, prefs.icons, actions::open,
 					onTogglePin = { prefs.togglePin(it.key) },
 					onInfo = actions::appInfo,
 				)
-				FaceId.Search -> SearchFace(active, apps, prefs.icons, actions::open, onWeb = actions::webSearch)
+				FaceId.Search -> SearchFace(
+					active, apps, prefs.icons, actions::open, onWeb = actions::webSearch,
+					contacts = ContactsInSearch(
+						allowed = prefs.contactsInSearch && contactsAllowed,
+						search = app.contacts::search,
+						open = app.contacts::open,
+						onAllow = if (prefs.contactsInSearch && !contactsAllowed) {
+							{ askContacts.launch(Manifest.permission.READ_CONTACTS) }
+						} else null,
+					),
+				)
 				FaceId.Settings -> SettingsFace(
 					SettingsModel(
 						lines = prefs.lines,
@@ -122,6 +144,15 @@ fun Launcher(app: CubeApp, home: HomePress, resumes: Int) {
 						},
 						onWeatherFromCity = { prefs.weatherFromDevice = false },
 						onCitySearch = { q -> scope.launch { cities = app.weather.search(q, language) } },
+						mediaAccess = mediaAccess,
+						onMediaAccess = { actions.start(app.media.accessSettings()) },
+						onAppInfo = actions::cubeInfo,
+						contactsInSearch = prefs.contactsInSearch,
+						contactsAllowed = contactsAllowed,
+						onContactsInSearch = { on ->
+							if (on && !contactsAllowed) askContacts.launch(Manifest.permission.READ_CONTACTS)
+							else prefs.contactsInSearch = on
+						},
 						onCityPick = { p ->
 							prefs.weatherCity = p
 							prefs.weatherFromDevice = false

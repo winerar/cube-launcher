@@ -108,4 +108,21 @@
 	<string name="settings_weather">clima para</string>
 	<string name="settings_weather_device">donde estoy</string>
 	<string name="settings_weather_find">buscar una ciudad</string>
+
+	<string name="media_label">sonando · %1$s</string>
+	<string name="media_previous">← ant.</string>
+	<string name="media_next">sig. →</string>
+	<string name="media_play">reproducir</string>
+	<string name="media_pause">pausa</string>
+	<string name="settings_music">música en home</string>
+	<string name="settings_music_why">para mostrar lo que suena y sus botones, android pide acceso a las notificaciones. cube solo lee el reproductor, nunca las notificaciones.</string>
+	<string name="settings_music_on">activado: lo que suene aparece en home.</string>
+	<string name="settings_music_allow">permitir acceso a notificaciones →</string>
+	<string name="settings_music_restricted">si android dice que el ajuste está restringido: abre la info de la app, el menú ⋮, permite los ajustes restringidos y vuelve.</string>
+	<string name="settings_app_info">info de la app →</string>
+	<string name="settings_contacts">contactos en la búsqueda</string>
+	<string name="settings_contacts_why">la búsqueda también encuentra personas. los contactos se leen mientras escribes y nunca salen del teléfono.</string>
+	<string name="settings_contacts_on">sí</string>
+	<string name="settings_contacts_off">no</string>
+	<string name="search_contacts_allow">buscar también en contactos →</string>
 </resources>

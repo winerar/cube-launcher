@@ -36,8 +36,15 @@ class MainActivity : ComponentActivity() {
 		}
 	}
 
+	override fun onStart() {
+		super.onStart()
+		// follow the player only while home is on screen
+		(application as CubeApp).media.start()
+	}
+
 	override fun onStop() {
 		super.onStop()
+		(application as CubeApp).media.stop()
 		(application as CubeApp).flushNotes()
 	}
 

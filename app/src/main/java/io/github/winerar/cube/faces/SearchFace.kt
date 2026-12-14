@@ -38,6 +38,13 @@ import io.github.winerar.cube.cube.ReportScroll
 import io.github.winerar.cube.cube.faceName
 import io.github.winerar.cube.data.IconSource
 import io.github.winerar.cube.data.match
+import io.github.winerar.cube.data.ContactEntry
+import io.github.winerar.cube.icons.lineIcon
+import io.github.winerar.cube.ui.FrameButton
+import io.github.winerar.cube.ui.LineIcon
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import kotlinx.coroutines.delay
 import io.github.winerar.cube.icons.AppEntry
 import io.github.winerar.cube.ui.LocalPalette
 import io.github.winerar.cube.ui.Lw
@@ -57,18 +64,39 @@ fun SearchFace(
 	source: IconSource,
 	onOpen: (AppEntry) -> Unit,
 	onWeb: (String) -> Unit,
+	contacts: ContactsInSearch = ContactsInSearch(),
 	initialQuery: String = "",
 ) {
 	var query by rememberSaveable { mutableStateOf(initialQuery) }
 	val focus = remember { FocusRequester() }
+	// a clean field each visit: cleared when the face is left, not before it was ever shown
+	var shown by remember { mutableStateOf(false) }
 	LaunchedEffect(active) {
-		if (active) focus.requestFocus() else query = ""
+		if (active) {
+			shown = true
+			focus.requestFocus()
+		} else if (shown) {
+			query = ""
+		}
 	}
 	val found = remember(apps, query) { match(apps.orEmpty(), query) }
+	var people by remember { mutableStateOf(contacts.initial) }
+	LaunchedEffect(query, contacts.allowed) {
+		if (!contacts.allowed || query.isBlank()) {
+			people = contacts.initial
+			return@LaunchedEffect
+		}
+		delay(CONTACTS_PAUSE_MS) // typing on: wait for a pause before asking the provider
+		people = contacts.search(query)
+	}
 	val palette = LocalPalette.current
 	val list = rememberLazyListState()
 	ReportScroll(list)
-	val go = { found.firstOrNull()?.let(onOpen) ?: query.takeIf { it.isNotBlank() }?.let(onWeb) }
+	val go = {
+		found.firstOrNull()?.let(onOpen)
+			?: people.firstOrNull()?.let(contacts.open)
+			?: query.takeIf { it.isNotBlank() }?.let(onWeb)
+	}
 	Column(Modifier.fillMaxSize().imePadding()) {
 		Column(Modifier.padding(start = Space.s2, top = Space.s4, end = Space.s2)) {
 			FaceTitle(faceName(FaceId.Search))
@@ -102,6 +130,14 @@ fun SearchFace(
 			contentPadding = PaddingValues(Space.s2, Space.s4, Space.s2, Space.s5),
 		) {
 			items(found, key = { it.key }, contentType = { ROW }) { app -> AppRow(app, source, onOpen = { onOpen(app) }) }
+			items(people, key = { "contact:" + it.lookupKey }, contentType = { ROW }) { person ->
+				ContactRow(person) { contacts.open(person) }
+			}
+			if (query.isNotBlank() && contacts.onAllow != null) {
+				item {
+					FrameButton(stringResource(R.string.search_contacts_allow), contacts.onAllow, Modifier.padding(vertical = Space.s2))
+				}
+			}
 			if (query.isNotBlank()) {
 				item {
 					Box(
@@ -113,5 +149,31 @@ fun SearchFace(
 				}
 			}
 		}
+	}
+}
+
+/** Pause in typing before contacts are looked up, in ms. */
+private const val CONTACTS_PAUSE_MS = 150L
+
+/** Contacts in search, wired by the launcher. `onAllow` is set while they could be shown but are not allowed. */
+class ContactsInSearch(
+	val allowed: Boolean = false,
+	val search: suspend (String) -> List<ContactEntry> = { emptyList() },
+	val open: (ContactEntry) -> Unit = {},
+	val onAllow: (() -> Unit)? = null,
+	/** What to show before any search: for tests. */
+	val initial: List<ContactEntry> = emptyList(),
+)
+
+/** A contact in the results: the person drawing and the name. */
+@Composable
+private fun ContactRow(c: ContactEntry, onOpen: () -> Unit) {
+	Row(
+		Modifier.fillMaxWidth().defaultMinSize(minHeight = Space.s7).clickable(onClick = onOpen).padding(vertical = Space.s1),
+		verticalAlignment = Alignment.CenterVertically,
+		horizontalArrangement = Arrangement.spacedBy(Space.s3),
+	) {
+		lineIcon("contacts")?.let { LineIcon(it, LocalPalette.current.brush) }
+		Txt(c.name, oneLine = true)
 	}
 }

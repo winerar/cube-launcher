@@ -70,3 +70,6 @@ private val PACKAGES = mapOf(
 /** Our drawing for an app, by package, else by its name; null when we have none. */
 fun lineIconFor(packageName: String, label: String): String? =
 	PATHS[PACKAGES[packageName] ?: label.lowercase()]
+
+/** One drawing of the pack by name, for the launcher's own rows (contacts in search). */
+fun lineIcon(name: String): String? = PATHS[name]

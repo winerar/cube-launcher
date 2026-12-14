@@ -50,6 +50,13 @@ class Prefs(context: Context) {
 		get() = useDeviceState.value
 		set(v) { useDeviceState.value = v; sp.edit { putBoolean(USE_DEVICE, v) } }
 
+	private val contactsState = mutableStateOf(sp.getBoolean(CONTACTS, true))
+
+	/** Contacts in search, once allowed; false after a refusal, so search stops asking. */
+	var contactsInSearch: Boolean
+		get() = contactsState.value
+		set(v) { contactsState.value = v; sp.edit { putBoolean(CONTACTS, v) } }
+
 	/** Pinned apps on the home face, as AppEntry.key strings, in order. */
 	val pinned: List<String> get() = pinnedState.value
 
@@ -64,6 +71,7 @@ class Prefs(context: Context) {
 		const val ICONS = "icons"
 		const val PINNED = "pinned"
 		const val NOTES = "notes_folder"
+		const val CONTACTS = "contacts_in_search"
 		const val CITY = "weather_city"
 		const val USE_DEVICE = "weather_device"
 

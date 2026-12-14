@@ -37,7 +37,10 @@ class SystemActions(private val context: Context) {
 
 	fun isDefaultHome(): Boolean = context.getSystemService(RoleManager::class.java).isRoleHeld(RoleManager.ROLE_HOME)
 
-	private fun start(intent: Intent) {
+	/** cube's own app info page: where Android lets a sideloaded app's restricted settings be allowed. */
+	fun cubeInfo() = start(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
+
+	fun start(intent: Intent) {
 		runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
 	}
 }

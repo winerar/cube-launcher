@@ -8,7 +8,9 @@ import io.github.winerar.cube.data.Prefs
 import io.github.winerar.cube.data.notes.NotesEditor
 import io.github.winerar.cube.data.notes.SafNotesFile
 import io.github.winerar.cube.data.today.WeatherRepository
+import io.github.winerar.cube.system.ContactsSource
 import io.github.winerar.cube.system.LocationSource
+import io.github.winerar.cube.system.MediaSource
 import io.github.winerar.cube.system.SystemActions
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -28,6 +30,8 @@ class CubeApp : Application() {
 	val actions by lazy { SystemActions(this) }
 	val weather by lazy { WeatherRepository(this, scope) }
 	val location by lazy { LocationSource(this) }
+	val media by lazy { MediaSource(this) }
+	val contacts by lazy { ContactsSource(this) }
 
 	private var notes: Pair<String, NotesEditor>? = null
 
