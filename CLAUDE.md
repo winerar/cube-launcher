@@ -17,9 +17,8 @@ scripts/check.sh            # strings, lint, tests, release build: run before ev
 moments of the drift, the settings screen). After a change to the art or the screen, run it
 and Read the PNGs: do not ask the user for a screenshot a test can render.
 
-`tools/terrain/` holds the mountains work: scripts that fetch heights, land cover and
-satellite colour for a real place, a WebGL2 renderer run in headless Chromium, and the
-looks (realistic, cinematic, film). See its README. None of it ships in the APK.
+The mountains wallpaper and its tools moved to https://github.com/winerar/mountains,
+history included.
 
 ## Map
 
